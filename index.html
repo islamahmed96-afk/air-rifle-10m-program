@@ -500,6 +500,11 @@ footer{color:var(--muted); font-size:12px; text-align:center; padding:0 20px 30p
     <div class="small">تفعيل 31 تمرينًا ذهنيًا داخل الرماية، تدرج الضغط، روتين مكتوب، بروتوكول رجوع 20 ثانية، خطة 12 أسبوع، 5–10 دقائق يومية. مصادر: Mental_Supplement_AirRifle.xlsx + Mental_Program_Evaluation_AR.docx (تقييم C11–C16).</div>
   </div>
   <div class="card" style="margin-bottom:16px">
+    <h3 style="font-size:14px;font-weight:800;margin-bottom:4px">🧠 أدوات المكمل الذهني التفاعلية — للطالب: <span id="mentalStudentName">—</span></h3>
+    <div class="small" style="margin-bottom:10px">كل الأدوات التالية تُحفظ تلقائيًا في متصفحك وتنتقل مع الطالب النشط. الجداول المرجعية الأصلية ما زالت أسفل هذه الأدوات.</div>
+    <div id="mentalTools"></div>
+  </div>
+  <div class="card" style="margin-bottom:16px">
     <h3 style="font-size:14px;font-weight:800;margin-bottom:8px">خطة 12 أسبوع (Mental_12Week_Plan)</h3>
     <div id="mentalWeeks" style="overflow:auto"></div>
   </div>
@@ -773,7 +778,10 @@ function defaultSettings(){ return {startDate:'', level:'Intermediate', compDate
 function uid(){ return 's' + Date.now().toString(36) + Math.random().toString(36).slice(2,7); }
 function freshStudent(name){
   return { id: uid(), name: name || 'طالب جديد', createdAt: new Date().toISOString(),
-           settings: defaultSettings(), logs: {}, assessment: {} };
+           settings: defaultSettings(), logs: {}, assessment: {}, mental: freshMental() };
+}
+function freshMental(){
+  return { weekly:{}, daily:{}, pressure:{ week:'', note:'' }, routine:{}, checklist:{}, recoveries:[] };
 }
 /* الطلاب متعددون داخل نفس مفتاح التخزين. البيانات القديمة (متدرب واحد) تُرحَّل تلقائيًا
    إلى طالب افتراضي «المتدرب الافتراضي» دون فقدان أي تسجيل أو درجة. */
@@ -800,6 +808,7 @@ if (!state.students.length){
     if (!st.settings || typeof st.settings!=='object') st.settings = defaultSettings();
     if (!st.logs || typeof st.logs!=='object') st.logs = {};
     if (!st.assessment || typeof st.assessment!=='object') st.assessment = {};
+    if (!st.mental || typeof st.mental!=='object') st.mental = freshMental();
     if (!st.id) st.id = uid();
     if (!st.name) st.name = 'طالب بدون اسم';
   });
@@ -1489,6 +1498,254 @@ function renderMental(){
     mentalEval:'1_Evaluation', mentalCheck:'Weekly_Checklist'
   };
   Object.keys(map).forEach(id => renderMentalTable(id, map[id]));
+  renderMentalTools();
+}
+
+/* ============ Interactive mental tools (per student, persisted in state.students[].mental) ============ */
+function activeMental(){
+  const st = activeStudent();
+  if (!st) return freshMental();
+  if (!st.mental || typeof st.mental!=='object') st.mental = freshMental();
+  ['weekly','daily','routine','checklist'].forEach(k => { if (!st.mental[k] || typeof st.mental[k]!=='object') st.mental[k] = {}; });
+  if (!Array.isArray(st.mental.recoveries)) st.mental.recoveries = [];
+  if (!st.mental.pressure || typeof st.mental.pressure!=='object') st.mental.pressure = { week:'', note:'' };
+  return st.mental;
+}
+const MENTAL_WEEKLY_FIELDS = [
+  {k:'focus',    label:'تركيز Focus C11 (1–10)', min:1, max:10, step:0.5},
+  {k:'routine',  label:'التزام الروتين C12 % (0–100)', min:0, max:100, step:1},
+  {k:'anxiety',  label:'قلق/هدوء Anxiety — 10 = هادئ كامل', min:1, max:10, step:0.5},
+  {k:'recover',  label:'رجوع بعد خطأ C14 (طلقات للعودة للمتوسط)', min:0, max:10, step:1},
+  {k:'imagery',  label:'وضوح التصوّر Imagery C15 (1–10)', min:1, max:10, step:0.5},
+  {k:'halves',   label:'ثبات نصفين C16 (فرق متوسط 4–6 عن 1–3)', min:-3, max:3, step:0.01},
+  {k:'hr',       label:'زمن رجوع النبض (ثوانٍ) من أسبوع 7', min:5, max:180, step:1},
+  {k:'homeDays', label:'أيام الالتزام المنزلي (من 7)', min:0, max:7, step:1}
+];
+function mentalWeeklyAvg(r){
+  if (!r) return null;
+  const parts = [];
+  const f = num(r.focus);     if (f!=null) parts.push(f);
+  const ro = num(r.routine);  if (ro!=null) parts.push(ro/10);
+  const a = num(r.anxiety);   if (a!=null) parts.push(a);
+  const rc = num(r.recover);  if (rc!=null) parts.push(11-rc);
+  const im = num(r.imagery);  if (im!=null) parts.push(im);
+  return parts.length ? parts.reduce((s,v)=>s+v,0)/parts.length : null;
+}
+function mentalWeeklyAlert(avg){
+  if (avg==null) return {t:'—', bg:'#eef4ff', fg:'#33415c'};
+  if (avg>=8)   return {t:'ممتاز — حافظ على الروتين', bg:'#d8f5e6', fg:'#066b46'};
+  if (avg>=6.5) return {t:'جيد — ركّز على أضعف مؤشر', bg:'#fff7d1', fg:'#6b4e00'};
+  if (avg>=5)   return {t:'⚠ راجع مع المدرب: انظر أضعف عمود في الجدول', bg:'#ffe9d6', fg:'#8a4b00'};
+  return {t:'🔴 تدخّل: خفّف الضغط وأعد بناء الروتين أسبوعًا', bg:'#ffd9e2', fg:'#9b0032'};
+}
+function mentalVal(v){ return (v==null || v==='') ? '' : esc(v); }
+function mentalInputAttrs(field, cur){
+  return `type="number" min="${field.min}" max="${field.max}" step="${field.step}" value="${mentalVal(cur)}"`;
+}
+function renderMentalTools(){
+  const host = $('#mentalTools'); if (!host) return;
+  const st = activeStudent();
+  const nm = $('#mentalStudentName'); if (nm) nm.textContent = st ? st.name : '—';
+  const m = activeMental();
+  const wkSel = (sel) => Array.from({length:12}, (_,i)=>`<option value="${i+1}" ${String(sel)===String(i+1)?'selected':''}>الأسبوع ${i+1}</option>`).join('');
+
+  /* --- 1) weekly measurement --- */
+  const curWeek = m._weekSel || (Object.keys(m.weekly).length ? Math.max(...Object.keys(m.weekly).map(Number)) : 1);
+  const row = m.weekly[curWeek] || {};
+  let weeklyHints = '';
+  const av = mentalWeeklyAvg(row), al = mentalWeeklyAlert(av);
+  weeklyHints += `<div class="small" style="margin-top:6px">المتوسط الذهني: <b>${av!=null?av.toFixed(2):'—'}</b> · <span style="background:${al.bg};color:${al.fg};padding:2px 8px;border-radius:999px">${esc(al.t)}</span></div>`;
+  const hd = num(row.halves); if (hd!=null && hd < -0.15) weeklyHints += `<div class="small" style="color:#9b0032;margin-top:4px">⚠ فرق النصفين ${hd.toFixed(2)} أقل من −0.15 — لا ترفع جرعة MC بعد، راجع ثبات الأداء.</div>`;
+  const hr = num(row.hr); if (hr!=null && curWeek>=7 && hr>40) weeklyHints += `<div class="small" style="color:#8a4b00;margin-top:4px">زمن رجوع النبض ${hr}ث — الهدف ≤40ث في أسبوع 7 و≤30ث في أسبوع 11.</div>`;
+
+  /* trailing low-home-days warning */
+  const getW = (w) => m.weekly[w] || {};
+  if (curWeek>=2){
+    const a1 = num(getW(curWeek).homeDays), a0 = num(getW(curWeek-1).homeDays);
+    if (a1!=null && a0!=null && a1<4 && a0<4) weeklyHints += `<div class="small" style="color:#8a4b00;margin-top:4px">أيام الالتزام المنزلي أقل من 4 أسبوعين متتاليين — خفّف الجرعة إلى 5 دقائق يوميًا.</div>`;
+  }
+
+  const weeklyFieldsHtml = MENTAL_WEEKLY_FIELDS.map(f =>
+    `<label class="small" style="display:block">${esc(f.label)}<input class="mind-in" data-mwk="${curWeek}" data-field="${f.k}" ${mentalInputAttrs(f,row[f.k])} style="width:100%;margin-top:3px"></label>`
+  ).join('');
+
+  /* weekly table */
+  let tbl = `<table class="assess-table" style="font-size:12px"><thead><tr><th>الأسبوع</th>${MENTAL_WEEKLY_FIELDS.map(f=>`<th>${esc(f.label)}</th>`).join('')}<th>متوسط ذهني</th><th>تنبيه</th></tr></thead><tbody>`;
+  for (let w=1; w<=12; w++){
+    const r = m.weekly[w] || {};
+    const a = mentalWeeklyAvg(r), al2 = mentalWeeklyAlert(a);
+    tbl += `<tr><td><b>${w}</b></td>${MENTAL_WEEKLY_FIELDS.map(f=>`<td>${mentalVal(r[f.k])||'—'}</td>`).join('')}<td><b>${a!=null?a.toFixed(2):'—'}</b></td><td style="background:${al2.bg};color:${al2.fg}">${esc(al2.t)}</td></tr>`;
+  }
+  tbl += '</tbody></table>';
+  const avgs12 = Array.from({length:12},(_,i)=>mentalWeeklyAvg(m.weekly[i+1])).filter(v=>v!=null);
+  const avg12 = avgs12.length ? (avgs12.reduce((s,v)=>s+v,0)/avgs12.length).toFixed(2) : '—';
+
+  /* --- 2) daily micro routine --- */
+  const dWeeks = [1,3,7,10,12];
+  const dailyCells = dWeeks.map(w => {
+    const d = m.daily[w] || {};
+    const done = d.done ? '✓':'';
+    return `<td style="text-align:center"><label style="display:block"><input type="checkbox" class="mind-daily" data-week="${w}" ${d.done?'checked':''}> <span class="small">أسبوع ${w}</span> ${done?'<b style="color:var(--ok)">تم</b>':''}</label><input type="text" placeholder="ملاحظة المدرب" class="mind-dailynote" data-week="${w}" value="${mentalVal(d.note)}" style="width:100%;margin-top:4px;font-size:12px"></td>`;
+  }).join('');
+
+  /* --- 3) pressure ladder --- */
+  const pr = m.pressure || {};
+  const prWeekOpts = Array.from({length:12},(_,i)=>`<option value="${i+1}" ${String(pr.week||'')===String(i+1)?'selected':''}>أسبوع ${i+1}</option>`).join('');
+  const prSteps = [
+    {n:1, t:'استثارة بدنية', d:'أسبوع 7 · MA-02 — سكوات ×20 ثم 5 تركيبات جافة بتنفس 4/6، 3 جولات، بلا رماية حية'},
+    {n:2, t:'مقارنة اجتماعية خفيفة', d:'أسبوع 8–9 · MA-04 خفيف + MF-03'},
+    {n:3, t:'لعبة نقاط / عقوبة خفيفة', d:'أسبوع 10 · MA-03 للمتقدمين فقط، مرة أسبوعيًا'},
+    {n:4, t:'جمهور + ملاحظة مدرب', d:'أسبوع 11 · MA-06 + MR-05 — 9 من 10 طلقات بالروتين الكامل'},
+    {n:5, t:'محاكاة فاينل كاملة', d:'أسبوع 12 · CP-01/CP-04 + نقاط MC-05 عند 20/40/60'}
+  ];
+  const prCur = num(pr.week);
+  const prHtml = prSteps.map(s => {
+    const reached = prCur!=null && prCur>=s.n;
+    return `<div style="border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-bottom:8px;background:${reached?'#eef9f1':'#fbfcfe'}">
+      <b>الدرجة ${s.n}: ${esc(s.t)}</b> ${reached?'<span class="tag" style="background:var(--ok)">وصلت</span>':''}
+      <div class="small" style="margin-top:2px">${esc(s.d)}</div></div>`;
+  }).join('');
+
+  /* --- 4) routine builder (5 steps) --- */
+  const rt = m.routine || {};
+  const rtSteps = [
+    {k:'breath',  t:'1 — تنفّس',        ph:'مثال: زفير 4/6 بين الطلقات'},
+    {k:'look',    t:'2 — نظرة',         ph:'مثال: نظرة هادئة على الهدف ثم نقطة التصويب'},
+    {k:'cue',     t:'3 — كلمة إشارة',   ph:'مثال: «ثبات… إطلاق» (صياغة إيجابية بلا نفي)'},
+    {k:'mount',   t:'4 — تركيب وتصويب', ph:'مثال: تركيب كامل، صورة تصويب ثابتة'},
+    {k:'release', t:'5 — إطلاق ومتابعة',ph:'مثال: إطلاق خلال 5–8 ثوانٍ طبيعية ثم متابعة'}
+  ];
+  const rtHtml = rtSteps.map(s =>
+    `<label class="small" style="display:block;margin-bottom:8px"><b>${esc(s.t)}</b><input type="text" class="mind-routine" data-key="${s.k}" placeholder="${esc(s.ph)}" value="${mentalVal(rt[s.k])}" style="width:100%;margin-top:3px"></label>`
+  ).join('');
+  const rtFilled = rtSteps.filter(s => String(rt[s.k]||'').trim()).length;
+
+  /* --- 5) recoveries log (20s protocol) --- */
+  const recRows = m.recoveries.slice().reverse().map((r,i) => {
+    const idx = m.recoveries.length-1-i;
+    return `<tr><td>${esc(r.date||'')}</td><td>${esc(r.when||'')}</td><td>${esc(r.steps||'')}</td><td>${esc(r.result||'')}</td><td><button type="button" class="btn ghost sm mind-recdel" data-idx="${idx}">حذف</button></td></tr>`;
+  }).join('');
+  const recAvg = (() => {
+    const vals = m.recoveries.map(r=>num(r.shots)).filter(v=>v!=null);
+    return vals.length ? (vals.reduce((s,v)=>s+v,0)/vals.length).toFixed(1) : null;
+  })();
+
+  /* --- 6) coach checklist --- */
+  const chkQ = [
+    'هل طُبّقت مهارة G في كل سلسلة هذا الأسبوع؟',
+    'هل التزام الروتين ≥80%؟ (من أسبوع 9: ≥90%)',
+    'هل استُخدمت كلمة الضبط بعد أي طلقة <9.0؟ وطلقات العودة للمتوسط ≤1؟',
+    'التصوّر ≥5 أيام ووضوح ≥7؟',
+    'تنفس 4/6 بين الطلقات بلا حبس نَفَس أثناء التصويب؟',
+    'بوابة 1: الروتين ثابت أسبوعين ≥80% قبل أي ضغط مصطنع؟',
+    'بوابة 2: فرق النصفين ≥ −0.15 قبل رفع جرعة MC؟',
+    'بوابة 3: القلق/الهدوء ≥6/10 في جلسات الضغط وإلا توقف التصعيد؟',
+    'هل كُتب سطر ME-02 بعد كل سلسلة؟',
+    'مهارة واحدة فقط الأسبوع القادم؟'
+  ];
+  const chkHtml = chkQ.map((q,i) => {
+    const v = m.checklist['q'+i] || '';
+    const sel = (val) => v===val ? 'selected' : '';
+    return `<tr><td>${i+1}</td><td>${esc(q)}</td><td><select class="mind-check" data-key="q${i}"><option value="" ${sel('')}>—</option><option value="نعم" ${sel('نعم')}>نعم</option><option value="لا" ${sel('لا')}>لا</option><option value="جزئي" ${sel('جزئي')}>جزئي</option></select></td><td><input type="text" class="mind-checknote" data-key="n${i}" value="${mentalVal(m.checklist['n'+i])}" placeholder="رقم من Measurement أو ملاحظة" style="width:100%"></td></tr>`;
+  }).join('');
+
+  /* --- 7) C11–C16 from assessment --- */
+  const crit = criteriaWithState().filter(c => ['C11','C12','C13','C14','C15','C16'].includes(c.code));
+  const critHtml = crit.length ? `<table class="assess-table" style="font-size:12px"><thead><tr><th>المعيار</th><th>الحالي</th><th>الهدف</th><th>الفجوة</th><th>الأولوية</th></tr></thead><tbody>${
+    crit.map(c => `<tr><td><b>${esc(c.code)}</b> — ${esc(c.name||c.title||'')}</td><td>${c.current!=null?c.current:'—'}</td><td>${c.target!=null?c.target:'—'}</td><td>${c.gap!=null?c.gap:'—'}</td><td>${esc(c.priority||'—')}</td></tr>`).join('')
+  }</tbody></table><div class="small" style="margin-top:4px">هذه الدرجات تأتي من صفحة «التقييم الفني» — حدّثها هناك وتنعكس هنا فورًا.</div>` : '<div class="small">لا توجد معايير C11–C16 في التقييم الحالي.</div>';
+
+  host.innerHTML = `
+  <details open style="margin-bottom:12px"><summary style="font-weight:800;cursor:pointer">📏 القياس الأسبوعي — 8 مؤشرات (Measurement)</summary>
+    <div class="small" style="margin:6px 0 8px">أدخل أرقام الأسبوع الحالي؛ المتوسط والتنبيه يُحسبان تلقائيًا بنفس معادلة الملف الأصلي. متوسط 12 أسبوع حتى الآن: <b>${avg12}</b> (الهدف: ≥7.5 في الأسبوع 12).</div>
+    <label class="small">الأسبوع المعروض <select id="mindWeekSel" style="margin-inline-start:6px">${wkSel(curWeek)}</select></label>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;margin-top:10px">${weeklyFieldsHtml}</div>
+    ${weeklyHints}
+    <div style="overflow:auto;margin-top:12px">${tbl}</div>
+  </details>
+
+  <details style="margin-bottom:12px"><summary style="font-weight:800;cursor:pointer">🔁 روتين يومي 5–10 دقائق (Daily_Micro)</summary>
+    <div class="small" style="margin:6px 0 8px">علّم على الأيام المنفذة لكل أسبوع محوري. الهدف بعد أسبوع 3: ≥5 أيام من 7.</div>
+    <div style="overflow:auto"><table class="assess-table" style="font-size:12px"><tbody><tr>${dailyCells}</tr></tbody></table></div>
+  </details>
+
+  <details style="margin-bottom:12px"><summary style="font-weight:800;cursor:pointer">🎚️ سلم الضغط 5 درجات (Pressure_Finals)</summary>
+    <div class="small" style="margin:6px 0 8px">حدّد الدرجة الحالية للطالب — لا تتجاوز البوابات (الروتين ثابت أسبوعين، فرق النصفين ≥ −0.15، الهدوء ≥6/10).</div>
+    <label class="small">الدرجة الحالية <select id="mindPrWeek" style="margin-inline-start:6px"><option value="">— لم يبدأ —</option>${prWeekOpts}</select></label>
+    <input type="text" id="mindPrNote" placeholder="ملاحظة سلامة / سياق (إغماء، دوخة، توقف…)" value="${mentalVal(pr.note)}" style="width:100%;margin-top:8px">
+    <div style="margin-top:10px">${prHtml}</div>
+  </details>
+
+  <details style="margin-bottom:12px"><summary style="font-weight:800;cursor:pointer">✍️ بطاقة روتين الطلقة الواحدة — 5 خطوات (${rtFilled}/5 مكتملة)</summary>
+    <div class="small" style="margin:6px 0 8px">اكتب روتينك الخاص (C12 / MR-01). قاعدة الإلغاء: إن تجاوز التصويب 8–10 ثوانٍ أو اهتزت الصورة، أنزل وابدأ من الخطوة 1.</div>
+    ${rtHtml}
+  </details>
+
+  <details style="margin-bottom:12px"><summary style="font-weight:800;cursor:pointer">⏱️ سجل الرجوع بعد طلقة سيئة — بروتوكول 20 ثانية (${m.recoveries.length} سجل${recAvg!=null?', متوسط طلقات العودة '+recAvg:''})</summary>
+    <div class="small" style="margin:6px 0 8px">زفير 0–6ث ← كلمة ضبط 6–10ث ← روتين كامل 10–20ث (ME-01 + ME-04 + MF-04).</div>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px">
+      <label class="small">التاريخ/الوقت<input type="text" id="recWhen" placeholder="مثال: أسبوع 5 — سلسلة 3" style="width:100%;margin-top:3px"></label>
+      <label class="small">الخطوات المنفذة<input type="text" id="recSteps" placeholder="زفير + كلمة + روتين" style="width:100%;margin-top:3px"></label>
+      <label class="small">طلقات للعودة للمتوسط<input type="number" id="recShots" min="0" max="10" step="1" style="width:100%;margin-top:3px"></label>
+      <label class="small">النتيجة<input type="text" id="recResult" placeholder="مثال: عاد للمتوسط في طلقة" style="width:100%;margin-top:3px"></label>
+    </div>
+    <button type="button" class="btn" id="recAdd" style="margin-top:10px">+ إضافة سجل رجوع</button>
+    <div style="overflow:auto;margin-top:10px">${m.recoveries.length ? `<table class="assess-table" style="font-size:12px"><thead><tr><th>الوقت</th><th>السياق</th><th>الخطوات</th><th>النتيجة</th><th></th></tr></thead><tbody>${recRows}</tbody></table>` : '<div class="small">لا توجد سجلات بعد.</div>'}</div>
+  </details>
+
+  <details style="margin-bottom:12px"><summary style="font-weight:800;cursor:pointer">✅ قائمة متابعة المدرب الأسبوعية (Weekly_Checklist)</summary>
+    <div style="overflow:auto;margin-top:8px"><table class="assess-table" style="font-size:12px"><thead><tr><th>#</th><th>سؤال التحقق</th><th>نعم / لا / جزئي</th><th>دليل</th></tr></thead><tbody>${chkHtml}</tbody></table></div>
+    <label class="small" style="display:block;margin-top:8px">توقيع المدرب<input type="text" class="mind-checknote" data-key="sign" value="${mentalVal(m.checklist.sign)}" style="width:100%;margin-top:3px"></label>
+  </details>
+
+  <details><summary style="font-weight:800;cursor:pointer">🎯 تقييم C11–C16 الحالي (من التقييم الفني)</summary>
+    <div style="margin-top:8px">${critHtml}</div>
+  </details>`;
+
+  /* --- bindings --- */
+  const ws = $('#mindWeekSel');
+  if (ws) ws.addEventListener('change', e => { m._weekSel = Number(e.target.value); renderMentalTools(); });
+  $$('.mind-in').forEach(inp => inp.addEventListener('change', () => {
+    const w = inp.dataset.mwk, f = inp.dataset.field;
+    if (!m.weekly[w]) m.weekly[w] = {};
+    const v = num(inp.value);
+    if (v==null || inp.value==='') delete m.weekly[w][f]; else m.weekly[w][f] = v;
+    save(); renderMentalTools();
+  }));
+  $$('.mind-daily').forEach(cb => cb.addEventListener('change', () => {
+    const w = cb.dataset.week;
+    if (!m.daily[w]) m.daily[w] = {};
+    m.daily[w].done = cb.checked; save(); renderMentalTools();
+  }));
+  $$('.mind-dailynote').forEach(inp => inp.addEventListener('change', () => {
+    const w = inp.dataset.week;
+    if (!m.daily[w]) m.daily[w] = {};
+    m.daily[w].note = inp.value; save();
+  }));
+  const prWeek = $('#mindPrWeek');
+  if (prWeek) prWeek.addEventListener('change', e => { m.pressure.week = e.target.value; save(); renderMentalTools(); toast('تم تحديث درجة الضغط'); });
+  const prNote = $('#mindPrNote');
+  if (prNote) prNote.addEventListener('change', e => { m.pressure.note = e.target.value; save(); });
+  $$('.mind-routine').forEach(inp => inp.addEventListener('change', () => {
+    m.routine[inp.dataset.key] = inp.value; save(); renderMentalTools();
+  }));
+  const recAdd = $('#recAdd');
+  if (recAdd) recAdd.addEventListener('click', () => {
+    const when = ($('#recWhen').value||'').trim(), steps = ($('#recSteps').value||'').trim();
+    const shots = num($('#recShots').value), result = ($('#recResult').value||'').trim();
+    if (!when && !steps && !result){ toast('املأ السياق أو الخطوات أو النتيجة على الأقل'); return; }
+    m.recoveries.push({ date: new Date().toISOString().slice(0,10), when, steps, shots: shots!=null?shots:'', result });
+    save(); renderMentalTools(); toast('تمت إضافة سجل الرجوع');
+  });
+  $$('.mind-recdel').forEach(b => b.addEventListener('click', () => {
+    m.recoveries.splice(Number(b.dataset.idx),1); save(); renderMentalTools();
+  }));
+  $$('.mind-check').forEach(sel => sel.addEventListener('change', () => {
+    m.checklist[sel.dataset.key] = sel.value; save();
+  }));
+  $$('.mind-checknote').forEach(inp => inp.addEventListener('change', () => {
+    m.checklist[inp.dataset.key] = inp.value; save();
+  }));
 }
 
 /* ============================================================
@@ -1525,7 +1782,7 @@ function refreshForActiveStudent(){
   syncActiveToTop();
   refreshHeaderChips();
   refreshSettingsForm();
-  renderDashboard(); renderSchedule(); renderSessionDetail(); renderLogsTable();
+  renderDashboard(); renderSchedule(); renderSessionDetail(); renderLogsTable(); renderMental();
   const logSel = $('#logSession');
   if (logSel){
     const next = (SESSIONS.find(s => !state.logs[s.num]) || SESSIONS[0] || {}).num;
