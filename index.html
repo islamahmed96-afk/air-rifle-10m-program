@@ -4,8 +4,6 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>برنامج البندقية الهوائية 10 م — 12 أسبوعًا</title>
-<link rel="manifest" href="manifest.json">
-<link rel="icon" type="image/svg+xml" href="icon.svg">
 <style>
 :root{
   /* ألوان شعار ISSF: أزرق · أصفر · أحمر · أخضر · أسود */
@@ -1989,10 +1987,6 @@ function bindStudentsUI(){
   if (active) seedStudentAssessment(active);
   save();
   renderDashboard();
-
-  if ('serviceWorker' in navigator) {
-    navigator.serviceWorker.register('./service-worker.js').catch(() => {});
-  }
 })();
 </script>
 </body>
