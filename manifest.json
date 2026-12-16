@@ -1,0 +1,17 @@
+{
+  "name": "برنامج البندقية الهوائية 10 م",
+  "short_name": "البندقية 10م",
+  "description": "برنامج تدريب ISSF للبندقية الهوائية 10 أمتار — 12 أسبوعًا، 36 جلسة، 360 Bloc، بنك تمارين، تقييم فني وأدوات مكمل ذهني",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "lang": "ar",
+  "dir": "rtl",
+  "theme_color": "#1663c7",
+  "background_color": "#eaf4fd",
+  "icons": [
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" },
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "maskable" }
+  ]
+}

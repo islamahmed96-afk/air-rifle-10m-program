@@ -1,0 +1,1999 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>برنامج البندقية الهوائية 10 م — 12 أسبوعًا</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/svg+xml" href="icon.svg">
+<style>
+:root{
+  /* ألوان شعار ISSF: أزرق · أصفر · أحمر · أخضر · أسود */
+  --blue:#1663c7; --orange:#e4002b; --teal:#009444; --amber:#c99700;
+  --navy:#0b2f6b; --navy2:#1663c7; --sky:#7ebbff;
+  --issf-blue:#1663c7; --issf-yellow:#f7bf14; --issf-red:#e4002b; --issf-green:#009444; --issf-black:#111111;
+  --bg:#eaf4fd; --card:#ffffff; --ink:#14213d; --muted:#5b6b8a; --line:#d7e6f9;
+  --bad:#d40f2e; --warn:#b8860b; --ok:#00876a; --radius:16px;
+  --shadow:0 6px 24px rgba(11,47,107,.10);
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  font-family:"Segoe UI",Tahoma,Arial,sans-serif; color:var(--ink); background:var(--bg);
+  -webkit-font-smoothing:antialiased;
+}
+body::before{
+  content:""; position:fixed; inset:0; z-index:-1; pointer-events:none;
+  background:
+    radial-gradient(circle at 80% 20%, transparent 0, transparent 60px,
+      var(--issf-yellow) 60px, var(--issf-yellow) 72px,
+      var(--issf-red) 72px, var(--issf-red) 84px,
+      var(--issf-green) 84px, var(--issf-green) 96px,
+      var(--issf-blue) 96px, var(--issf-blue) 108px,
+      var(--issf-black) 108px),
+    radial-gradient(circle at 20% 80%, transparent 0, transparent 50px,
+      var(--issf-blue) 50px, var(--issf-blue) 60px,
+      var(--issf-yellow) 60px, var(--issf-yellow) 70px,
+      var(--issf-red) 70px, var(--issf-red) 80px,
+      var(--issf-green) 80px, var(--issf-green) 90px,
+      var(--issf-black) 90px);
+  opacity:.05;
+}
+a{color:var(--blue)}
+h1,h2,h3{margin:0}
+button{font-family:inherit;cursor:pointer}
+input,select,textarea{font-family:inherit}
+
+/* ===== header ===== */
+header{
+  background:linear-gradient(135deg,var(--navy) 0%,var(--navy2) 70%,var(--issf-blue) 100%);
+  color:#fff; padding:26px 28px 22px; position:relative; overflow:hidden;
+}
+header::after{
+  content:""; position:absolute; left:-70px; bottom:-120px; width:340px; height:340px;
+  border-radius:50%; border:34px solid rgba(255,255,255,.05); pointer-events:none;
+}
+header::before{
+  content:""; position:absolute; right:-60px; top:-40px; width:280px; height:280px;
+  border-radius:50%;
+  background:
+    radial-gradient(circle at center, transparent 0, transparent 40px,
+      var(--issf-yellow) 40px, var(--issf-yellow) 50px,
+      var(--issf-red) 50px, var(--issf-red) 60px,
+      var(--issf-green) 60px, var(--issf-green) 70px,
+      var(--issf-blue) 70px, var(--issf-blue) 80px,
+      var(--issf-black) 80px);
+  opacity:.12; pointer-events:none;
+}
+header .kicker{font-size:12.5px; letter-spacing:.5px; color:var(--sky); font-weight:700; margin-bottom:6px}
+header h1{font-size:clamp(22px,3.4vw,34px); font-weight:800; line-height:1.25}
+header p.sub{margin:10px 0 0; color:#b9c9e8; font-size:14px; max-width:720px; line-height:1.7}
+.head-meta{display:flex; flex-wrap:wrap; gap:8px; margin-top:16px; position:relative; z-index:1}
+.chip{
+  background:rgba(255,255,255,.1); border:1px solid rgba(255,255,255,.2); color:#eaf2ff;
+  font-size:12.5px; font-weight:700; padding:6px 12px; border-radius:999px;
+}
+.chip b{color:#fff}
+
+/* ===== nav ===== */
+nav{
+  display:flex; gap:6px; flex-wrap:wrap; padding:14px 20px 0; max-width:1180px; margin:0 auto;
+}
+nav button{
+  border:1px solid var(--line); background:var(--card); color:var(--muted);
+  font-weight:700; font-size:14px; padding:10px 18px; border-radius:999px;
+  transition:all .15s;
+}
+nav button:hover{border-color:var(--blue); color:var(--blue)}
+nav button.active{background:var(--navy); color:#fff; border-color:var(--navy)}
+
+main{max-width:1180px; margin:0 auto; padding:22px 20px 60px}
+.view{display:none}
+.view.active{display:block; animation:fade .25s ease}
+@keyframes fade{from{opacity:0; transform:translateY(6px)} to{opacity:1; transform:none}}
+
+/* welcome */
+.welcome-hero{position:relative;overflow:hidden;border-radius:var(--radius);padding:34px 28px;color:#fff;background:linear-gradient(135deg,var(--navy) 0%,var(--navy2) 62%,var(--issf-blue) 100%);box-shadow:var(--shadow)}
+.welcome-target{position:absolute;left:-70px;top:-90px;width:300px;height:300px;border-radius:50%;background:radial-gradient(circle at center,transparent 0,transparent 44px,var(--issf-yellow) 44px,var(--issf-yellow) 56px,var(--issf-red) 56px,var(--issf-red) 68px,var(--issf-green) 68px,var(--issf-green) 80px,var(--issf-blue) 80px,var(--issf-blue) 92px,var(--issf-black) 92px);opacity:.18;pointer-events:none}
+.welcome-inner{position:relative;z-index:1;max-width:760px}
+.welcome-kicker{font-size:12.5px;font-weight:800;letter-spacing:.4px;color:var(--sky);margin-bottom:8px}
+.welcome-hero h2{font-size:clamp(26px,4vw,38px);font-weight:800;line-height:1.3}
+.welcome-hero p{margin:12px 0 0;color:#dbe9ff;font-size:15px;line-height:1.85}
+.welcome-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}
+.btn.hero-light{background:#fff;color:var(--navy)}
+.btn.hero-ghost{background:rgba(255,255,255,.12);color:#fff;border:1px solid rgba(255,255,255,.5)}
+.btn.hero-ghost:hover{background:rgba(255,255,255,.22)}
+.welcome-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:16px;margin-top:16px}
+.welcome-steps{margin:0;padding-inline-start:20px;line-height:1.9;font-size:14px;color:#3c4a68}
+.welcome-steps li{margin-bottom:4px}
+.welcome-nav-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.welcome-link{border:1px solid var(--line);background:#fbfcfe;border-radius:12px;padding:16px;text-align:right;transition:border-color .15s}
+.welcome-link:hover{border-color:var(--blue)}
+.welcome-link .t{display:block;font-weight:800;font-size:15px;color:var(--navy);margin-bottom:5px}
+.welcome-link .d{display:block;font-size:12.5px;color:var(--muted);line-height:1.6}
+@media(max-width:640px){.welcome-hero{padding:26px 18px}.welcome-target{width:220px;height:220px;left:-80px;top:-70px}}
+
+/* ===== generic ===== */
+.card{background:var(--card); border:1px solid var(--line); border-radius:var(--radius); box-shadow:var(--shadow); padding:20px}
+.grid{display:grid; gap:16px}
+.grid.tiles{grid-template-columns:repeat(auto-fit,minmax(210px,1fr))}
+.grid.two{grid-template-columns:repeat(auto-fit,minmax(330px,1fr))}
+.section-title{display:flex; align-items:baseline; gap:10px; margin:6px 0 14px}
+.section-title h2{font-size:19px; font-weight:800}
+.section-title .hint{color:var(--muted); font-size:12.5px}
+.tile .lbl{color:var(--muted); font-size:12.5px; font-weight:700}
+.tile .val{font-size:30px; font-weight:800; margin:6px 0 2px; line-height:1.1}
+.tile .sub{color:var(--muted); font-size:12.5px}
+.progress{height:8px; background:#e9eef8; border-radius:99px; overflow:hidden; margin-top:10px}
+.progress i{display:block; height:100%; background:var(--blue); border-radius:99px; transition:width .4s}
+.tag{display:inline-block; font-size:11px; font-weight:800; padding:3px 9px; border-radius:99px; vertical-align:middle}
+.tag.ok{background:#e2f4ef; color:var(--ok)}
+.tag.warn{background:#fdf3e0; color:#9a6a00}
+.tag.bad{background:#fdecec; color:var(--bad)}
+.tag.info{background:#e8f1fe; color:var(--blue)}
+.tag.gray{background:#eef1f7; color:var(--muted)}
+table{border-collapse:collapse; width:100%; font-size:13.5px}
+th,td{padding:9px 10px; border-bottom:1px solid var(--line); text-align:right; vertical-align:top}
+th{color:var(--muted); font-size:12px; font-weight:800; background:#f8fafd}
+tr:hover td{background:#fbfcfe}
+.mono-code{font-family:Consolas,monospace; font-weight:700; color:var(--navy); font-size:12px; background:#eef2fa; padding:2px 7px; border-radius:6px; direction:ltr; display:inline-block}
+.small{font-size:12.5px; color:var(--muted)}
+.empty{padding:38px 20px; text-align:center; color:var(--muted)}
+.empty .big{font-size:34px; margin-bottom:8px}
+.btn{
+  border:none; border-radius:10px; padding:10px 18px; font-weight:800; font-size:14px;
+  background:var(--blue); color:#fff; transition:filter .15s;
+}
+.btn:hover{filter:brightness(1.08)}
+.btn.ghost{background:#fff; color:var(--navy); border:1px solid var(--line)}
+.btn.ghost:hover{border-color:var(--blue); color:var(--blue)}
+.btn.danger{background:var(--bad)}
+.field label{display:block; font-size:12px; font-weight:800; color:var(--muted); margin-bottom:5px}
+.field input,.field select,.field textarea{
+  width:100%; padding:9px 11px; border:1px solid var(--line); border-radius:10px; font-size:14px; background:#fff;
+}
+.field input:focus,.field select:focus,.field textarea:focus{outline:2px solid var(--blue); outline-offset:0; border-color:var(--blue)}
+.formgrid{display:grid; grid-template-columns:repeat(auto-fit,minmax(140px,1fr)); gap:12px}
+.pillrow{display:flex; flex-wrap:wrap; gap:8px}
+.pill{border:1px solid var(--line); background:#fff; color:var(--muted); border-radius:999px; padding:7px 14px; font-weight:700; font-size:13px}
+.pill.on{background:var(--blue); border-color:var(--blue); color:#fff}
+
+/* dashboard */
+.hero-row{display:grid; grid-template-columns:1.4fr 1fr; gap:16px}
+@media(max-width:860px){.hero-row{grid-template-columns:1fr}}
+.level-big{font-size:40px; font-weight:800}
+.meter{height:10px; background:#e9eef8; border-radius:99px; margin-top:14px; overflow:hidden; position:relative}
+.meter i{display:block; height:100%; border-radius:99px}
+.legend{display:flex; gap:16px; flex-wrap:wrap; font-size:12px; color:var(--muted); margin-top:10px}
+.legend .dot{width:10px; height:10px; border-radius:3px; display:inline-block; margin-left:5px; vertical-align:-1px}
+.mini-bar{display:flex; align-items:center; gap:10px; margin:7px 0; font-size:13px}
+.mini-bar .nm{width:120px; color:var(--muted); font-weight:700}
+.mini-bar .track{flex:1; height:8px; background:#e9eef8; border-radius:99px; overflow:hidden}
+.mini-bar .track i{display:block; height:100%}
+.mini-bar .vl{width:64px; text-align:left; font-weight:800}
+
+/* schedule / sessions */
+.week-card{border:1px solid var(--line); border-radius:var(--radius); background:#fff; overflow:hidden; box-shadow:var(--shadow)}
+.week-head{padding:16px 20px; display:flex; flex-wrap:wrap; gap:10px; align-items:center; border-bottom:1px solid var(--line); cursor:pointer; user-select:none}
+.week-head:hover{background:#f8fafd}
+.week-head .wk{font-size:17px; font-weight:800}
+.week-head .theme{color:var(--muted); font-size:13px}
+.phase-chip{font-size:11px; font-weight:800; padding:4px 10px; border-radius:99px; color:#fff}
+.weeks-list{display:grid; gap:14px}
+.sessions-grid{display:grid; grid-template-columns:repeat(auto-fit,minmax(300px,1fr)); gap:12px; padding:16px 20px}
+.session-mini{border:1px solid var(--line); border-radius:12px; padding:14px; background:#fbfcfe}
+.session-mini.done{border-color:#bfe6db; background:#f2fbf8}
+.session-mini h4{margin:0 0 4px; font-size:14.5px}
+.session-mini .goal{font-size:12.5px; color:var(--muted); line-height:1.6; min-height:40px}
+.kv{display:flex; gap:6px; flex-wrap:wrap; margin-top:9px}
+.kv span{background:#eef2fa; border-radius:7px; padding:3px 8px; font-size:11.5px; font-weight:700; color:var(--navy)}
+.open-btn{margin-top:10px}
+
+/* session detail */
+.timeline{display:grid; gap:0}
+.block-row{display:grid; grid-template-columns:118px 1fr; gap:14px; padding:13px 4px; border-bottom:1px solid var(--line)}
+.block-row:last-child{border-bottom:none}
+.block-time{font-size:12px; color:var(--muted); font-weight:700; line-height:1.5}
+.block-time .dur{display:block; color:var(--blue); font-size:13px}
+.block-body .bt{font-weight:800; font-size:14.5px; display:flex; gap:8px; flex-wrap:wrap; align-items:center}
+.block-body p{margin:5px 0 0; font-size:13px; color:#3c4a68; line-height:1.65}
+.block-body .succ{color:var(--ok); font-weight:700}
+.domain-dot{width:11px; height:11px; border-radius:4px; display:inline-block; flex:none}
+
+/* exercise bank */
+.filter-grid{display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:12px; margin-bottom:14px}
+.ex-card h4{margin:8px 0 4px; font-size:15px}
+.ex-card .meta{display:flex; gap:6px; flex-wrap:wrap; margin:8px 0}
+.ex-card p{font-size:13px; color:#3c4a68; line-height:1.65; margin:6px 0 0}
+.ex-card details{margin-top:8px}
+.ex-card summary{cursor:pointer; color:var(--blue); font-weight:800; font-size:12.5px}
+.ex-card details p{font-size:12.5px}
+
+/* assessment */
+.score-input{width:64px; padding:6px 8px; border:1px solid var(--line); border-radius:8px; text-align:center; font-weight:800}
+.score-input:focus{outline:2px solid var(--blue)}
+.badge-num{display:inline-flex; align-items:center; justify-content:center; width:26px; height:26px; border-radius:8px; color:#fff; font-weight:800; font-size:13px}
+
+/* log form */
+.series-grid{display:grid; grid-template-columns:repeat(auto-fit,minmax(100px,1fr)); gap:10px}
+.toast{
+  position:fixed; bottom:22px; right:22px; z-index:50; background:var(--navy); color:#fff;
+  padding:13px 20px; border-radius:12px; font-weight:800; font-size:14px; box-shadow:0 10px 30px rgba(0,0,0,.25);
+  opacity:0; transform:translateY(10px); transition:all .25s; pointer-events:none; max-width:90vw;
+}
+.toast.show{opacity:1; transform:none}
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(10,20,40,.55);z-index:80;align-items:center;justify-content:center;padding:16px}
+.modal-overlay.show{display:flex}
+.modal-box{background:#fff;border-radius:var(--radius);box-shadow:0 20px 60px rgba(0,0,0,.35);max-width:520px;width:100%;padding:24px;animation:fade .2s ease}
+.check-row{display:flex;gap:8px;align-items:flex-start;font-size:13px;font-weight:700;margin-top:14px;cursor:pointer;line-height:1.7}
+.check-row input{margin-top:4px;width:17px;height:17px;accent-color:var(--bad)}
+.btn:disabled{opacity:.45;cursor:not-allowed;filter:none}
+footer{color:var(--muted); font-size:12px; text-align:center; padding:0 20px 30px}
+@media(max-width:640px){
+  header{padding:20px 16px 18px}
+  main{padding:16px 12px 50px}
+  .block-row{grid-template-columns:88px 1fr; gap:10px}
+  .mini-bar .nm{width:92px}
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="kicker">Air Rifle 10 m · ISSF 60-shot decimal · 654.0 max</div>
+  <h1>برنامج البندقية الهوائية — 12 أسبوعًا</h1>
+  <p class="sub">نسخة ويب تفاعلية من البرنامج الكامل: 36 جلسة تدريبية (90 دقيقة)، بنك 140 تمرينًا، تقييم فني من 22 معيارًا، ومتابعة حالات الحمل والحضور والأداء — كل البيانات من ملف البرنامج الأصلي وتتحدّث لحظيًا مع التسجيلات.</p>
+  <div class="head-meta">
+    <span class="chip">المرحلة: <b id="chipPhase">الأساسيات</b></span>
+    <span class="chip">الجلسات: <b id="chipSessions">0 / 36 مسجلة</b></span>
+    <span class="chip">النتيجة الأخيرة (60 طلقة): <b id="chipScore">—</b></span>
+    <span class="chip">الحضور: <b id="chipAttendance">—</b></span>
+    <span class="chip">الطالب النشط: <b id="chipStudent">—</b></span>
+    <span class="chip">منفذ الجلسة: <b id="chipActor">—</b></span>
+  </div>
+</header>
+
+<nav id="mainNav">
+  <button data-view="welcome" class="active">🏠 الرئيسية</button>
+  <button data-view="dashboard">الداشبورد</button>
+  <button data-view="schedule">جدول الـ12 أسبوعًا</button>
+  <button data-view="sessionDetail">تفاصيل جلسة</button>
+  <button data-view="bank">بنك التمارين</button>
+  <button data-view="log">تسجيل جلسة</button>
+  <button data-view="assessment">التقييم الفني</button>
+  <button data-view="mental">المكمل الذهني</button>
+  <button data-view="students">الطلاب والصلاحيات</button>
+</nav>
+
+<main>
+
+<!-- ============ WELCOME ============ -->
+<section id="view-welcome" class="view active">
+  <div class="welcome-hero">
+    <div class="welcome-target"></div>
+    <div class="welcome-inner">
+      <div class="welcome-kicker">أهلاً بك في برنامج البندقية الهوائية 10 م</div>
+      <h2>مرحبًا بك في رحلة إتقان الـ10 أمتار 🎯</h2>
+      <p>هذا البرنامج مصمم ليأخذك خطوة بخطوة خلال 12 أسبوعًا من التدريب المنظم لبندقية ISSF الهوائية 10 م: 36 جلسة، 90 دقيقة في الجلسة، خطة واضحة، وتمارين عملية مبنية على تقييم فني من 22 معيارًا. ابدأ من هنا، وتابع تقدمك أسبوعًا بعد أسبوع حتى المنافسة.</p>
+      <div class="welcome-actions">
+        <button class="btn hero-light" data-goto="dashboard">افتح الداشبورد</button>
+        <button class="btn hero-ghost" data-goto="schedule">شاهد الجدول الأسبوعي</button>
+        <button class="btn hero-ghost" data-goto="assessment">ابدأ بالتقييم الفني</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="welcome-stats">
+    <div class="card tile"><div class="lbl">مدة البرنامج</div><div class="val">12 أسبوعًا</div><div class="sub">4 أسابيع × 3 مراحل متدرجة</div></div>
+    <div class="card tile"><div class="lbl">الجلسات</div><div class="val">36 جلسة</div><div class="sub">3 جلسات أسبوعيًا × 90 دقيقة</div></div>
+    <div class="card tile"><div class="lbl">بنك التمارين</div><div class="val">140 تمرينًا</div><div class="sub">تقني · ذهني · بدني</div></div>
+    <div class="card tile"><div class="lbl">التقييم الفني</div><div class="val">22 معيارًا</div><div class="sub">مقاس على مقياس من 10 مقابل الهدف</div></div>
+  </div>
+
+  <div class="grid two" style="margin-top:16px">
+    <div class="card">
+      <h3 style="font-size:16px;font-weight:800;margin-bottom:10px">كيف تستخدم البرنامج؟</h3>
+      <ol class="welcome-steps">
+        <li>حدّد تاريخ بداية البرنامج والمستوى المستهدف من «جدول الـ12 أسبوعًا».</li>
+        <li>سجّل درجاتك الأولية في «التقييم الفني» لمعرفة الفجوات والأولويات.</li>
+        <li>نفّذ جلسات الجدول، وافتح كل جلسة لمتابعة البلوكات بالدقيقة.</li>
+        <li>بعد كل جلسة سجّل الحضور والجاهزية وسلاسل الطلقات في «تسجيل جلسة».</li>
+        <li>راجع الداشبورد أسبوعيًا لمتابعة الحمل والتقدم والأولويات.</li>
+      </ol>
+    </div>
+    <div class="card">
+      <h3 style="font-size:16px;font-weight:800;margin-bottom:10px">عن المنافسة</h3>
+      <p class="small" style="line-height:1.9;font-size:13.5px">منافسة ISSF للبندقية الهوائية 10 م: 60 طلقة في التصفيات بالنظام العشري، والحد الأقصى 10.9 لكل طلقة، ليكون المجموع الأقصى 654.0. البرنامج مبني على هذا الهدف: تصحيح تقني واضح، ثبات ذهني تحت الضغط، وتحمل بدني مناسب لوضع الوقوف.</p>
+      <div class="pillrow" style="margin-top:12px">
+        <span class="pill on">60 طلقة تصفيات</span>
+        <span class="pill">654.0 الحد الأقصى</span>
+        <span class="pill">10.9 لكل طلقة</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="card" style="margin-top:16px">
+    <div class="section-title"><h2>استكشف أقسام التطبيق</h2><span class="hint">اختر القسم لبدء العمل مباشرة</span></div>
+    <div class="welcome-nav-grid">
+      <button class="welcome-link" data-goto="dashboard"><span class="t">الداشبورد</span><span class="d">المستوى الحالي، تقدم البرنامج، الحضور، الحمل، وأولويات التطوير.</span></button>
+      <button class="welcome-link" data-goto="schedule"><span class="t">جدول الـ12 أسبوعًا</span><span class="d">الأسابيع والجلسات المخططة، وتاريخ بداية البرنامج والمستوى المستهدف.</span></button>
+      <button class="welcome-link" data-goto="bank"><span class="t">بنك التمارين</span><span class="d">140 تمرينًا مقسمة حسب المجال والمعيار وبيئة التنفيذ والمستوى.</span></button>
+      <button class="welcome-link" data-goto="log"><span class="t">تسجيل جلسة</span><span class="d">الحضور والجاهزية وRPE وسلاسل الطلقات بعد كل تدريب.</span></button>
+      <button class="welcome-link" data-goto="assessment"><span class="t">التقييم الفني</span><span class="d">22 معيارًا من الأولي إلى الحالي، مع الفجوة ونسبة تحقيق الهدف.</span></button>
+      <button class="welcome-link" data-goto="mental"><span class="t">المكمل الذهني</span><span class="d">روتين ما قبل الطلقة، التصوّر، إدارة الضغط، والمتابعة الأسبوعية.</span></button>
+    </div>
+  </div>
+</section>
+
+<!-- ============ DASHBOARD ============ -->
+<section id="view-dashboard" class="view">
+  <div class="hero-row">
+    <div class="card">
+      <div class="lbl" style="color:var(--muted);font-size:12.5px;font-weight:800">المستوى الفني الحالي (من 10)</div>
+      <div class="level-big" id="dashLevel">—</div>
+      <div class="small" id="dashLevelSub">أدخل التقييم الأولي من صفحة «التقييم الفني» لبدء القياس</div>
+      <div class="meter"><i id="dashLevelMeter" style="width:0%;background:var(--blue)"></i></div>
+      <div class="legend">
+        <span><span class="dot" style="background:var(--blue)"></span>تقني</span>
+        <span><span class="dot" style="background:var(--teal)"></span>ذهني</span>
+        <span><span class="dot" style="background:var(--orange)"></span>بدني</span>
+      </div>
+      <div id="domainBars" style="margin-top:14px"></div>
+    </div>
+    <div class="card">
+      <h3 style="font-size:16px;font-weight:800;margin-bottom:6px">تقدم البرنامج</h3>
+      <div class="small" id="dashProgressText">ابدأ بتسجيل أول جلسة لتظهر الإحصائيات هنا</div>
+      <div class="progress" style="height:12px"><i id="dashProgressBar" style="width:0%;background:var(--teal)"></i></div>
+      <div id="dashNext" style="margin-top:16px"></div>
+    </div>
+  </div>
+
+  <div class="grid tiles" style="margin-top:16px">
+    <div class="card tile"><div class="lbl">الحضور الفعلي</div><div class="val" id="tileAttendance">—</div><div class="sub" id="tileAttendanceSub">من المسجل</div><div class="progress"><i id="tileAttendanceBar" style="width:0%;background:var(--teal)"></i></div></div>
+    <div class="card tile"><div class="lbl">طلقات حية منفذة</div><div class="val" id="tileLive">0</div><div class="sub" id="tileLiveSub">من المخطط الكلي للبرنامج</div><div class="progress"><i id="tileLiveBar" style="width:0%;background:var(--blue)"></i></div></div>
+    <div class="card tile"><div class="lbl">تنفيذ الحمل (AU)</div><div class="val" id="tileLoad">—</div><div class="sub" id="tileLoadSub">فعلي ÷ مخطط الجلسات المسجلة</div><div class="progress"><i id="tileLoadBar" style="width:0%;background:var(--orange)"></i></div></div>
+    <div class="card tile"><div class="lbl">متوسط الطلقة الأخير</div><div class="val" id="tileAvgShot">—</div><div class="sub" id="tileAvgShotSub">من سلاسل التسجيل</div></div>
+    <div class="card tile"><div class="lbl">أفضل سلسلة (10 طلقات)</div><div class="val" id="tileBest">—</div><div class="sub">الحد الأقصى 109 بالنظام العشري</div></div>
+    <div class="card tile"><div class="lbl">جاهزية ما قبل الجلسة</div><div class="val" id="tileReady">—</div><div class="sub">متوسط تقييم الرامي قبل التدريب (1–10)</div></div>
+  </div>
+
+  <div class="grid two" style="margin-top:16px">
+    <div class="card">
+      <div class="section-title"><h2>حمل الأسابيع المخطط (AU)</h2><span class="hint">AU = الحمل المخطط RPE × 90 دقيقة</span></div>
+      <div id="weekLoadChart"></div>
+      <div class="small" id="weekLoadNote" style="margin-top:8px"></div>
+    </div>
+    <div class="card">
+      <div class="section-title"><h2>أولويات التطوير</h2><span class="hint">أكبر فجوات التقييم مقابل الهدف</span></div>
+      <div id="priorityList"></div>
+    </div>
+  </div>
+
+  <div class="card" style="margin-top:16px">
+    <div class="section-title"><h2>سجل الجلسات الأخيرة</h2><span class="hint">آخر ما تم تسجيله من صفحة «تسجيل جلسة»</span></div>
+    <div id="recentLogs"><div class="empty"><div class="big">🎯</div>لا توجد جلسات مسجلة بعد — سجّل أول جلسة وستظهر إحصائياتك هنا فورًا.</div></div>
+  </div>
+</section>
+
+<!-- ============ SCHEDULE ============ -->
+<section id="view-schedule" class="view">
+  <div class="section-title"><h2>الجدول الأسبوعي — 12 أسبوعًا × 3 جلسات</h2><span class="hint">اضغط الأسبوع لعرض جلساته، ثم «فتح الجلسة» للبلوكات بالدقيقة</span></div>
+  <div class="card" style="margin-bottom:14px">
+    <div class="formgrid">
+      <div class="field"><label>تاريخ بداية الأسبوع 1</label><input type="date" id="startDate"></div>
+      <div class="field"><label>المستوى المستهدف</label>
+        <select id="traineeLevel">
+          <option value="Beginner">مبتدئ</option>
+          <option value="Intermediate" selected>متوسط</option>
+          <option value="Advanced">متقدم</option>
+          <option value="Elite">محترف / Elite</option>
+        </select>
+      </div>
+      <div class="field"><label>تاريخ البطولة الهدف (اختياري)</label><input type="date" id="compDate"></div>
+      <div class="field"><label>تحسين مستهدف (نقاط / 654)</label><input type="number" id="targetImprovement" value="10" min="0" max="100"></div>
+    </div>
+    <div class="small" id="compHint" style="margin-top:10px"></div>
+  </div>
+  <div class="weeks-list" id="weeksList"></div>
+</section>
+
+<!-- ============ SESSION DETAIL ============ -->
+<section id="view-sessionDetail" class="view">
+  <div class="section-title"><h2>كارت الجلسة</h2><span class="hint">البلوكات العشرة بتوقيتها الكامل — 90 دقيقة</span></div>
+  <div class="card" style="margin-bottom:14px">
+    <div class="formgrid" style="grid-template-columns:repeat(auto-fit,minmax(200px,1fr))">
+      <div class="field"><label>اختر الجلسة</label><select id="sessionSelect"></select></div>
+    </div>
+    <div id="sessionHead" style="margin-top:14px"></div>
+  </div>
+  <div class="card"><div class="timeline" id="sessionBlocks"></div></div>
+</section>
+
+<!-- ============ EXERCISE BANK ============ -->
+<section id="view-bank" class="view">
+  <div class="section-title"><h2>بنك التمارين</h2><span class="hint" id="bankCount"></span></div>
+  <div class="card" style="margin-bottom:14px">
+    <div class="filter-grid">
+      <div class="field"><label>بحث (اسم أو كود)</label><input type="text" id="bankSearch" placeholder="مثال: وقفة، ST-01، تنفس…"></div>
+      <div class="field"><label>المجال</label><select id="bankDomain"><option value="">الكل</option></select></div>
+      <div class="field"><label>المعيار</label><select id="bankCriterion"><option value="">الكل</option></select></div>
+      <div class="field"><label>البيئة</label><select id="bankEnv"><option value="">الكل</option></select></div>
+      <div class="field"><label>المستوى</label><select id="bankLevel"><option value="">الكل</option></select></div>
+    </div>
+    <div class="pillrow" id="bankCounts"></div>
+  </div>
+  <div class="grid" id="bankGrid" style="grid-template-columns:repeat(auto-fit,minmax(300px,1fr))"></div>
+</section>
+
+<!-- ============ LOG ============ -->
+<section id="view-log" class="view">
+  <div class="section-title"><h2>تسجيل جلسة</h2><span class="hint">تُحفظ التسجيلات في المتصفح وتغذّي الداشبورد تلقائيًا</span></div>
+  <div class="card">
+    <form id="logForm" autocomplete="off">
+      <div class="formgrid">
+        <div class="field"><label>الجلسة</label><select id="logSession" required></select></div>
+        <div class="field"><label>تاريخ التنفيذ الفعلي</label><input type="date" id="logDate"></div>
+        <div class="field"><label>الحضور</label>
+          <select id="logAttendance">
+            <option>Present</option><option>Late</option><option>Make-up</option>
+            <option>Excused absence</option><option>Absent</option>
+          </select></div>
+        <div class="field"><label>التأخير (دقيقة)</label><input type="number" id="logDelay" min="0" value="0"></div>
+        <div class="field"><label>ساعات النوم</label><input type="number" id="logSleep" step="0.5" min="0" max="16" placeholder="7"></div>
+        <div class="field"><label>الجاهزية قبل الجلسة (1–10)</label><input type="number" id="logReady" min="1" max="10" placeholder="8"></div>
+        <div class="field"><label>الحمل الفعلي RPE (1–10)</label><input type="number" id="logRPE" min="1" max="10" placeholder="5"></div>
+        <div class="field"><label>مدة الجلسة (دقيقة)</label><input type="number" id="logDuration" min="0" value="90"></div>
+        <div class="field"><label>طلقات حية منفذة</label><input type="number" id="logLive" min="0" placeholder="25"></div>
+        <div class="field"><label>طلقات جافة (Dry-fire)</label><input type="number" id="logDry" min="0" placeholder="20"></div>
+        <div class="field"><label>تنفيذ النقاط الفنية (1–10)</label><input type="number" id="logExec" min="1" max="10" placeholder="7"></div>
+        <div class="field"><label>نشاط بدني خارج الجلسة (دقيقة)</label><input type="number" id="logOutside" min="0" placeholder="30"></div>
+      </div>
+
+      <h3 style="font-size:15px;font-weight:800;margin:20px 0 6px">نتائج السلاسل (مجموع 10 طلقات بالنظام العشري — حد أقصى 109)</h3>
+      <div class="small" style="margin-bottom:10px">اترك السلسلة فارغة إن لم تُرمَ. متوسط الطلقة وأفضل سلسلة تُحسبان تلقائيًا.</div>
+      <div class="series-grid">
+        <div class="field"><label>سلسلة 1</label><input type="number" step="0.1" min="0" max="109" class="series-input" placeholder="93.5"></div>
+        <div class="field"><label>سلسلة 2</label><input type="number" step="0.1" min="0" max="109" class="series-input" placeholder="95"></div>
+        <div class="field"><label>سلسلة 3</label><input type="number" step="0.1" min="0" max="109" class="series-input" placeholder="96"></div>
+        <div class="field"><label>سلسلة 4</label><input type="number" step="0.1" min="0" max="109" class="series-input"></div>
+        <div class="field"><label>سلسلة 5</label><input type="number" step="0.1" min="0" max="109" class="series-input"></div>
+        <div class="field"><label>سلسلة 6</label><input type="number" step="0.1" min="0" max="109" class="series-input"></div>
+      </div>
+      <div id="seriesPreview" style="margin-top:10px"></div>
+
+      <div class="formgrid" style="margin-top:16px;grid-template-columns:repeat(auto-fit,minmax(260px,1fr))">
+        <div class="field"><label>الخطأ الفني الرئيسي</label><input type="text" id="logError" placeholder="مثال: الاستعجال في الضغط على الزناد"></div>
+        <div class="field"><label>ملاحظات / هدف الجلسة القادمة</label><input type="text" id="logNotes" placeholder="مثال: التركيز على إبقاء الوضعية ثانيتين بعد الطلقة"></div>
+      </div>
+
+      <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:20px">
+        <button type="submit" class="btn">حفظ التسجيل</button>
+        <button type="button" class="btn ghost" id="fillPlanBtn">ملء بالقيم المخططة</button>
+        <button type="button" class="btn ghost" id="resetLogBtn">تفريغ النموذج</button>
+      </div>
+    </form>
+  </div>
+
+  <div class="card" style="margin-top:16px">
+    <div class="section-title"><h2>التسجيلات المحفوظة</h2><span class="hint" id="logsCount"></span></div>
+    <div id="logsTable"></div>
+  </div>
+</section>
+
+<!-- ============ ASSESSMENT ============ -->
+<section id="view-assessment" class="view">
+  <div class="section-title"><h2>التقييم الفني — 22 معيارًا</h2><span class="hint">مقياس 1–10: 1–3 ضعيف · 4–5 أساسي · 6–7 متوسط · 8–9 متقدم · 10 نخبة</span></div>
+  <div class="card" style="margin-bottom:14px">
+    <div class="small">حدّث درجات «الحالي» هنا، وستتحدّث فورًا: المستوى الكلي في الداشبورد، متوسط كل مجال (تقني / ذهني / بدني)، الفجوة مقابل الهدف، وقائمة أولويات التطوير. تُحفظ الدرجات في المتصفح.</div>
+    <div id="assessSummary" style="margin-top:14px"></div>
+  </div>
+  <div class="card" style="overflow-x:auto">
+    <table>
+      <thead><tr><th>الكود</th><th>المعيار</th><th>المجال</th><th>الهدف</th><th>الأولي (أسبوع 1)</th><th>الحالي</th><th>الفجوة</th><th>% من الهدف</th><th>الأولوية</th><th>تمارين مقترحة</th></tr></thead>
+      <tbody id="assessBody"></tbody>
+    </table>
+  </div>
+</section>
+
+<!-- ============ MENTAL ============ -->
+<section id="view-mental" class="view">
+  <div class="card" style="margin-bottom:16px">
+    <h3 style="font-size:16px;font-weight:800;margin-bottom:4px">المكمل الذهني — 12 أسبوعًا</h3>
+    <div class="small">تفعيل 31 تمرينًا ذهنيًا داخل الرماية، تدرج الضغط، روتين مكتوب، بروتوكول رجوع 20 ثانية، خطة 12 أسبوع، 5–10 دقائق يومية. مصادر: Mental_Supplement_AirRifle.xlsx + Mental_Program_Evaluation_AR.docx (تقييم C11–C16).</div>
+  </div>
+  <div class="card" style="margin-bottom:16px">
+    <h3 style="font-size:14px;font-weight:800;margin-bottom:4px">🧠 أدوات المكمل الذهني التفاعلية — للطالب: <span id="mentalStudentName">—</span></h3>
+    <div class="small" style="margin-bottom:10px">كل الأدوات التالية تُحفظ تلقائيًا في متصفحك وتنتقل مع الطالب النشط. الجداول المرجعية الأصلية ما زالت أسفل هذه الأدوات.</div>
+    <div id="mentalTools"></div>
+  </div>
+  <div class="card" style="margin-bottom:16px">
+    <h3 style="font-size:14px;font-weight:800;margin-bottom:8px">خطة 12 أسبوع (Mental_12Week_Plan)</h3>
+    <div id="mentalWeeks" style="overflow:auto"></div>
+  </div>
+  <div class="card" style="margin-bottom:16px">
+    <h3 style="font-size:14px;font-weight:800;margin-bottom:8px">روتين يومي 5–10 دقائق (Daily_Micro)</h3>
+    <div id="mentalDaily" style="overflow:auto"></div>
+  </div>
+  <div class="card" style="margin-bottom:16px">
+    <h3 style="font-size:14px;font-weight:800;margin-bottom:8px">بطاقات التصوّر والروتين (Routines_Scripts)</h3>
+    <div id="mentalRoutines" style="overflow:auto"></div>
+  </div>
+  <div class="card" style="margin-bottom:16px">
+    <h3 style="font-size:14px;font-weight:800;margin-bottom:8px">سلم الضغط 5 درجات (Pressure_Finals)</h3>
+    <div id="mentalPressure" style="overflow:auto"></div>
+  </div>
+  <div class="card" style="margin-bottom:16px">
+    <h3 style="font-size:14px;font-weight:800;margin-bottom:8px">قياس أسبوعي 8 مؤشرات (Measurement)</h3>
+    <div id="mentalMeasure" style="overflow:auto"></div>
+  </div>
+  <div class="card" style="margin-bottom:16px">
+    <h3 style="font-size:14px;font-weight:800;margin-bottom:8px">خريطة تفعيل التمارين (Exercise_Map)</h3>
+    <div id="mentalMap" style="overflow:auto"></div>
+  </div>
+  <div class="card" style="margin-bottom:16px">
+    <h3 style="font-size:14px;font-weight:800;margin-bottom:8px">تقييم C11–C16 (1_Evaluation)</h3>
+    <div id="mentalEval" style="overflow:auto"></div>
+  </div>
+  <div class="card" style="margin-bottom:16px">
+    <h3 style="font-size:14px;font-weight:800;margin-bottom:8px">قائمة متابعة المدرب (Weekly_Checklist)</h3>
+    <div id="mentalCheck" style="overflow:auto"></div>
+  </div>
+</section>
+
+<!-- ============ STUDENTS & PERMISSIONS ============ -->
+<section id="view-students" class="view">
+  <div class="section-title"><h2>إدارة الطلاب والصلاحيات</h2><span class="hint">حذف طالب نهائي مقيد بالصفة والتأكيد الكتابي والسبب وسجل التدقيق</span></div>
+
+  <div class="card" style="margin-bottom:14px">
+    <div class="section-title"><h2>منفذ الجلسة الحالي</h2><span class="hint">اختر صفتك — تتغير الصلاحيات فورًا</span></div>
+    <div class="formgrid">
+      <div class="field"><label>اسم المنفذ (المدرب / المسؤول / الرامي)</label><input type="text" id="actorName" placeholder="مثال: كابتن أحمد — المدرب الرئيسي"></div>
+      <div class="field"><label>الصفة</label>
+        <select id="actorRole">
+          <option value="viewer">مشاهد (بدون صلاحيات حذف)</option>
+          <option value="trainee">رامي / طالب</option>
+          <option value="coach" selected>مدرب (مخوَّل — معني بالحذف)</option>
+          <option value="admin">مسؤول / Admin (مخوَّل — معني بالحذف)</option>
+        </select>
+      </div>
+    </div>
+    <div class="small" id="actorHint" style="margin-top:10px"></div>
+  </div>
+
+  <div class="card" style="margin-bottom:14px">
+    <div class="section-title"><h2>إضافة طالب جديد</h2><span class="hint">يبدأ بسجل فارغ ودرجات أولية من ملف البرنامج</span></div>
+    <div class="formgrid">
+      <div class="field"><label>اسم الطالب</label><input type="text" id="newStudentName" placeholder="مثال: سارة محمد"></div>
+      <div class="field"><label>المستوى المستهدف</label>
+        <select id="newStudentLevel">
+          <option value="Beginner">مبتدئ</option>
+          <option value="Intermediate" selected>متوسط</option>
+          <option value="Advanced">متقدم</option>
+          <option value="Elite">محترف / Elite</option>
+        </select>
+      </div>
+    </div>
+    <button type="button" class="btn" id="addStudentBtn" style="margin-top:14px">إضافة الطالب وجعله النشط</button>
+  </div>
+
+  <div class="card" style="margin-bottom:14px">
+    <div class="section-title"><h2>الطلاب المسجلون</h2><span class="hint" id="studentsCount"></span></div>
+    <div style="overflow-x:auto"><table>
+      <thead><tr><th>#</th><th>الطالب</th><th>المستوى</th><th>الجلسات المسجلة</th><th>الحالة</th><th>إجراء</th></tr></thead>
+      <tbody id="studentsBody"></tbody>
+    </table></div>
+    <div class="small" style="margin-top:10px">الحذف النهائي يظهر فقط للصفتين المخولتين (مدرب / مسؤول)، ويُمنع حذف: آخر طالب متبقٍ، والطالب النشط حاليًا، وصاحب السجل الوحيد. يُشترط كتابة اسم الطالب + سبب الحذف + تأكيد قراءة التحذير، ويُسجَّل كل إجراء في سجل التدقيق بالأسفل.</div>
+  </div>
+
+  <div class="card">
+    <div class="section-title"><h2>سجل التدقيق</h2><span class="hint">كل إجراءات الحذف والتبديل والإضافة</span></div>
+    <div id="auditLog"></div>
+  </div>
+</section>
+
+</main>
+
+<footer>بيانات البرنامج مستخرجة آليًا من ملف «AirRifle_12Week_Program» — التمارين والجلسات والبلوكات كما هي في الجداول الأصلية. التسجيلات والدرجات تُحفظ محليًا في متصفحك (localStorage).</footer>
+<div class="modal-overlay" id="deleteModal">
+  <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="deleteModalTitle">
+    <h3 id="deleteModalTitle" style="font-size:17px;font-weight:800;color:var(--bad);margin-bottom:8px">تأكيد حذف طالب نهائيًا</h3>
+    <div class="small" id="deleteModalDesc"></div>
+    <div class="field" style="margin-top:16px"><label>اكتب اسم الطالب المراد حذفه بالكامل لتأكيد الحذف</label><input type="text" id="deleteTypedName" autocomplete="off" placeholder="اكتب الاسم هنا…"></div>
+    <div class="field" style="margin-top:12px"><label>سبب الحذف (إلزامي — يُحفظ في سجل التدقيق)</label><input type="text" id="deleteReason" autocomplete="off" placeholder="مثال: انسحاب نهائي من البرنامج — تأكد المدرب"></div>
+    <label class="check-row"><input type="checkbox" id="deleteAck"> أقرّ بأن الحذف نهائي ولا يمكن التراجع عنه، وبأنني الشخص المعني المخول (مدرب/مسؤول) بحذف هذا الطالب.</label>
+    <div id="deleteModalErr" class="small" style="color:var(--bad);font-weight:700;margin-top:10px;min-height:20px"></div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px">
+      <button type="button" class="btn" id="confirmDeleteBtn" disabled style="background:var(--bad)">حذف نهائي</button>
+      <button type="button" class="btn ghost" id="cancelDeleteBtn">إلغاء</button>
+    </div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script src="data.generated.js"></script>
+<script src="mental_data.js"></script>
+<script>
+"use strict";
+/* ============================================================
+   Helpers
+============================================================ */
+const $ = s => document.querySelector(s);
+const $$ = s => Array.from(document.querySelectorAll(s));
+const num = v => { const n = parseFloat(String(v).replace(',','.')); return isNaN(n) ? null : n; };
+const fmt = (n, d=0) => n==null ? '—' : Number(n).toLocaleString('en-US',{minimumFractionDigits:d, maximumFractionDigits:d});
+const esc = s => String(s==null?'':s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function toast(msg){ const t=$('#toast'); t.textContent=msg; t.classList.add('show'); clearTimeout(t._h); t._h=setTimeout(()=>t.classList.remove('show'),2600); }
+function domainColor(d){
+  d = String(d||'').toLowerCase();
+  if (d.includes('tech')) return '#1663c7';
+  if (d.includes('ment')) return '#009444';
+  if (d.includes('phys')) return '#e4002b';
+  return '#f7bf14';
+}
+function levelCodeLabel(code){
+  return { Beginner:'مبتدئ', Basic:'أساسي', Intermediate:'متوسط', Advanced:'متقدم', Elite:'نخبة / Elite' }[code] || (code || '—');
+}
+function levelLabel(avg){
+  if (avg==null) return '—';
+  if (avg < 4) return 'مبتدئ Beginner';
+  if (avg < 6) return 'أساسي Basic';
+  if (avg < 8) return 'متوسط Intermediate';
+  if (avg < 9) return 'متقدم Advanced';
+  return 'نخبة Elite';
+}
+
+/* ============================================================
+   Parse program data (cached workbook values)
+============================================================ */
+const RAW = window.PROGRAM_DATA || {};
+function findHeaderRow(rows, firstCell){
+  for (let i=0;i<rows.length;i++){ if (String(rows[i][0]||'').trim().toLowerCase()===firstCell.toLowerCase()) return i; }
+  return -1;
+}
+function cell(row, idx){ const v = row && idx < row.length ? row[idx] : ''; return v==null?'':String(v); }
+
+/* --- Exercise Bank --- */
+const bankRows = RAW['Exercise Bank'] || [];
+const bankHeadIdx = findHeaderRow(bankRows, 'Code');
+const EXERCISES = [];
+for (let i=bankHeadIdx+1;i<bankRows.length;i++){
+  const r = bankRows[i];
+  const code = cell(r,0).trim();
+  if (!code || code.toLowerCase()==='code') continue;
+  EXERCISES.push({
+    code, domain: cell(r,1), criterion: cell(r,2).trim(), skill: cell(r,3),
+    name: cell(r,4), env: cell(r,5), how: cell(r,6), dosage: cell(r,7),
+    rpe: num(cell(r,8)), coach: cell(r,9), success: cell(r,10), key: cell(r,11),
+    level: cell(r,12), eligible: num(cell(r,13))
+  });
+}
+const exByCode = {};
+EXERCISES.forEach(e => exByCode[e.code] = e);
+
+/* --- Session Schedule --- */
+const schedRows = RAW['Session Schedule'] || [];
+const schedHeadIdx = findHeaderRow(schedRows, '#');
+const SESSIONS = [];
+for (let i=schedHeadIdx+1;i<schedRows.length;i++){
+  const r = schedRows[i];
+  const n = num(cell(r,0));
+  if (n==null) continue;
+  SESSIONS.push({
+    num: n, week: num(cell(r,1)), idx: num(cell(r,2)), phase: cell(r,3),
+    type: cell(r,6), goal: cell(r,7), points: cell(r,8),
+    live: num(cell(r,10)), dry: num(cell(r,11)), rpe: num(cell(r,12)),
+    loadAU: num(cell(r,13)), test: cell(r,14), minutes: num(cell(r,15)) || 90
+  });
+}
+SESSIONS.sort((a,b)=>a.num-b.num);
+const sessByNum = {}; SESSIONS.forEach(s=>sessByNum[s.num]=s);
+
+/* --- Session Database (blocks) --- */
+const dbRows = RAW['Session Database'] || [];
+const dbHeadIdx = findHeaderRow(dbRows, 'Session number');
+const BLOCKS = {}; // sessionNum -> [blocks]
+for (let i=dbHeadIdx+1;i<dbRows.length;i++){
+  const r = dbRows[i];
+  const sn = num(cell(r,0));
+  if (sn==null) continue;
+  (BLOCKS[sn] = BLOCKS[sn] || []).push({
+    order: num(cell(r,3)), type: cell(r,4), name: cell(r,5), code: cell(r,6).trim(),
+    duration: num(cell(r,7)), from: num(cell(r,8)), to: num(cell(r,9)),
+    exName: cell(r,10), live: num(cell(r,11)), dry: num(cell(r,12)),
+    dosage: cell(r,13), notes: cell(r,14)
+  });
+}
+Object.values(BLOCKS).forEach(arr => arr.sort((a,b)=>(a.order||0)-(b.order||0)));
+
+/* --- Technical Assessment criteria --- */
+const taRows = RAW['Technical Assessment'] || [];
+const taHeadIdx = findHeaderRow(taRows, 'Code');
+const CRITERIA = [];
+for (let i=taHeadIdx+1;i<taRows.length;i++){
+  const r = taRows[i];
+  const code = cell(r,0).trim();
+  if (!/^C\d+/i.test(code)) continue;
+  CRITERIA.push({
+    code, domain: cell(r,1), name: cell(r,2), observe: cell(r,3),
+    target: num(cell(r,4)), initial: num(cell(r,5)),
+    s1: [cell(r,13).trim(), cell(r,14).trim(), cell(r,15).trim()].filter(Boolean)
+  });
+}
+
+/* --- Load Plan: weekly planned load + week themes --- */
+const lpRows = RAW['Load Plan'] || [];
+const WEEKS = {}; // week -> {theme, factor, live[], dryTotal, rpes[], plannedAU, type}
+(function parseLoadPlan(){
+  lpRows.forEach(r => {
+    const a = cell(r,0).trim();
+    // Part 2 rows: A=Week number, B=Phase, C=Month, D=Theme, E=Week type, F=Volume factor
+    const wk = num(a);
+    if (wk!=null && wk>=1 && wk<=12 && cell(r,3).length>3){
+      (WEEKS[wk] = WEEKS[wk] || {}).theme = cell(r,3);
+      (WEEKS[wk]).wtype = cell(r,4);
+      (WEEKS[wk]).factor = num(cell(r,5));
+      (WEEKS[wk]).phase = cell(r,1);
+      (WEEKS[wk]).livePlan = [num(cell(r,6)), num(cell(r,7)), num(cell(r,8))];
+      (WEEKS[wk]).dryTotal = num(cell(r,9));
+    }
+    // Part 3 rows: A=Week, B/C/D = RPEs, E=avg, F=planned AU
+    if (wk!=null && wk>=1 && wk<=12){
+      const f = num(cell(r,5));
+      const b = num(cell(r,1));
+      if (f!=null && f>200 && b!=null){
+        (WEEKS[wk] = WEEKS[wk] || {}).rpes = [num(cell(r,1)), num(cell(r,2)), num(cell(r,3))];
+        (WEEKS[wk]).plannedAU = f;
+      }
+    }
+  });
+  for (let w=1; w<=12; w++){
+    if (!WEEKS[w]) WEEKS[w] = {};
+    if (WEEKS[w].plannedAU==null){
+      const sr = SESSIONS.filter(s=>s.week===w);
+      const sumAU = sr.reduce((t,s)=>t+(s.loadAU||0),0);
+      if (sumAU>0) WEEKS[w].plannedAU = sumAU;
+      const sumLive = sr.reduce((t,s)=>t+(s.live||0),0);
+      if (WEEKS[w].livePlan==null && sumLive>0) WEEKS[w].livePlan = sr.map(s=>s.live);
+      if (WEEKS[w].rpes==null && sr.length) WEEKS[w].rpes = sr.map(s=>s.rpe);
+    }
+  }
+})();
+const TOTAL_PLANNED_LIVE = SESSIONS.reduce((t,s)=>t+(s.live||0),0) || 1285;
+
+/* --- Program Levels --- */
+const LEVELS = [];
+(function parseLevels(){
+  const rows = RAW['Program Levels'] || [];
+  rows.forEach(r => {
+    const avgShot = cell(r,2);
+    if (avgShot && /shot/i.test(avgShot) && !/Average/i.test(avgShot)){
+      LEVELS.push({ name: cell(r,0), avgShot, total60: cell(r,3), sessions: cell(r,4), structure: cell(r,5), priority: cell(r,6), gate: cell(r,7) });
+    }
+  });
+})();
+
+/* ============================================================
+   Local state (persisted)
+============================================================ */
+const LS_KEY = 'airRifleProgram_v1';
+function defaultSettings(){ return {startDate:'', level:'Intermediate', compDate:'', targetImprovement:10}; }
+function uid(){ return 's' + Date.now().toString(36) + Math.random().toString(36).slice(2,7); }
+function freshStudent(name){
+  return { id: uid(), name: name || 'طالب جديد', createdAt: new Date().toISOString(),
+           settings: defaultSettings(), logs: {}, assessment: {}, mental: freshMental() };
+}
+function freshMental(){
+  return { weekly:{}, daily:{}, pressure:{ week:'', note:'' }, routine:{}, checklist:{}, recoveries:[] };
+}
+/* الطلاب متعددون داخل نفس مفتاح التخزين. البيانات القديمة (متدرب واحد) تُرحَّل تلقائيًا
+   إلى طالب افتراضي «المتدرب الافتراضي» دون فقدان أي تسجيل أو درجة. */
+let state = { students:[], activeStudentId:null,
+              actor:{ name:'', role:'coach' }, audit: [],
+              settings: defaultSettings(), logs:{}, assessment:{} };
+try {
+  const saved = JSON.parse(localStorage.getItem(LS_KEY) || 'null');
+  if (saved && typeof saved==='object') state = Object.assign(state, saved);
+} catch(e){ /* storage unavailable */ }
+if (!state.settings || typeof state.settings!=='object') state.settings = defaultSettings();
+if (!state.logs || typeof state.logs!=='object') state.logs = {};
+if (!state.assessment || typeof state.assessment!=='object') state.assessment = {};
+if (!Array.isArray(state.students)) state.students = [];
+if (!state.actor || typeof state.actor!=='object') state.actor = {name:'', role:'coach'};
+if (!['admin','coach','trainee','viewer'].includes(state.actor.role)) state.actor.role = 'coach';
+if (!Array.isArray(state.audit)) state.audit = [];
+if (!state.students.length){
+  const legacy = freshStudent('المتدرب الافتراضي');
+  legacy.settings = state.settings; legacy.logs = state.logs; legacy.assessment = state.assessment;
+  state.students = [legacy]; state.activeStudentId = legacy.id;
+} else {
+  state.students.forEach(st => {
+    if (!st.settings || typeof st.settings!=='object') st.settings = defaultSettings();
+    if (!st.logs || typeof st.logs!=='object') st.logs = {};
+    if (!st.assessment || typeof st.assessment!=='object') st.assessment = {};
+    if (!st.mental || typeof st.mental!=='object') st.mental = freshMental();
+    if (!st.id) st.id = uid();
+    if (!st.name) st.name = 'طالب بدون اسم';
+  });
+  if (!state.students.some(st => st.id === state.activeStudentId)) state.activeStudentId = state.students[0].id;
+}
+function activeStudent(){
+  return state.students.find(st => st.id === state.activeStudentId) || state.students[0] || null;
+}
+function syncActiveToTop(){
+  const a = activeStudent();
+  if (a){ state.settings = a.settings; state.logs = a.logs; state.assessment = a.assessment; state.activeStudentId = a.id; }
+}
+syncActiveToTop();
+function save(){
+  syncActiveToTop();
+  try { localStorage.setItem(LS_KEY, JSON.stringify(state)); } catch(e){}
+}
+function audit(action, details){
+  state.audit.unshift({ at: new Date().toISOString(), actor: state.actor.name || '(بدون اسم)',
+                        role: state.actor.role, action, details: details || '' });
+  state.audit = state.audit.slice(0, 200);
+}
+/* محددات الحذف: الشخص المعني فقط = مدرب أو مسؤول، وبشرط وجود اسم منفّذ. */
+function canDeleteStudents(){
+  return (state.actor.role === 'coach' || state.actor.role === 'admin') && String(state.actor.name||'').trim().length >= 2;
+}
+function deleteBlockReason(student){
+  if (!canDeleteStudents()) return 'الحذف مقيد بالمدرب أو المسؤول فقط، وبشرط إدخال اسم المنفذ (حرفان على الأقل). غيّر الصفة في أعلى قسم الطلاب.';
+  if (!student) return 'الطالب غير موجود.';
+  if (state.students.length <= 1) return 'لا يمكن حذف آخر طالب متبقٍ في البرنامج.';
+  if (student.id === state.activeStudentId) return 'لا يمكن حذف الطالب النشط حاليًا — بدّل إلى طالب آخر أولًا ثم احذف.';
+  return null;
+}
+function isAttended(status){
+  return ['Present','Late','Make-up'].includes(status);
+}
+function logSeries(log){
+  return (log.series||[]).filter(v => v!=null && v!=='');
+}
+function logAvgShot(log){
+  const s = logSeries(log);
+  const sum = s.reduce((t,v)=>t+Number(v),0);
+  return s.length ? sum/(s.length*10) : null;
+}
+function logBest(log){
+  const s = logSeries(log).map(Number);
+  return s.length ? Math.max(...s) : null;
+}
+function logAU(log){
+  const rpe = num(log.rpe), dur = num(log.duration);
+  if (rpe==null) return null;
+  return rpe * (dur!=null ? dur : 90);
+}
+
+/* ============================================================
+   Assessment computation
+============================================================ */
+function criteriaWithState(){
+  return CRITERIA.map(c => {
+    const cur = state.assessment[c.code];
+    const current = (cur==null || cur==='') ? null : num(cur);
+    const gap = (current!=null && c.target!=null) ? (c.target - current) : null;
+    const pct = (current!=null && c.target) ? current/c.target : null;
+    let priority = '—';
+    if (gap!=null){
+      priority = gap<=0 ? 'Achieved' : gap>=3 ? 'Urgent' : gap>=2 ? 'High' : gap>=1 ? 'Medium' : 'Low';
+    }
+    return {...c, current, gap, pct, priority};
+  });
+}
+function domainAverages(){
+  const list = criteriaWithState();
+  const by = {};
+  list.forEach(c => {
+    const d = String(c.domain||'').trim();
+    if (!by[d]) by[d] = [];
+    if (c.current!=null) by[d].push(c.current);
+  });
+  const out = {};
+  Object.keys(by).forEach(d => { if (by[d].length) out[d] = by[d].reduce((a,b)=>a+b,0)/by[d].length; });
+  const all = list.filter(c=>c.current!=null).map(c=>c.current);
+  out['Overall'] = all.length ? all.reduce((a,b)=>a+b,0)/all.length : null;
+  return out;
+}
+
+/* ============================================================
+   Navigation
+============================================================ */
+function showView(name){
+  $$('.view').forEach(v => v.classList.toggle('active', v.id === 'view-'+name));
+  $$('#mainNav button').forEach(b => b.classList.toggle('active', b.dataset.view === name));
+  window.scrollTo({top:0, behavior:'smooth'});
+  if (name==='dashboard') renderDashboard();
+  if (name==='schedule') renderSchedule();
+  if (name==='sessionDetail') renderSessionDetail();
+  if (name==='bank') renderBank();
+  if (name==='log') renderLogsTable();
+  if (name==='assessment') renderAssessment();
+  if (name==='mental') renderMental();
+  if (name==='students') renderStudents();
+}
+$$('#mainNav button').forEach(b => b.addEventListener('click', ()=>showView(b.dataset.view)));
+document.querySelectorAll('[data-goto]').forEach(el => el.addEventListener('click', ()=>showView(el.dataset.goto)));
+
+/* ============================================================
+   Dashboard
+============================================================ */
+function sessionDate(session){
+  const start = state.settings.startDate ? new Date(state.settings.startDate+'T00:00:00') : null;
+  if (!start) return null;
+  const offsets = [0,2,4];
+  const sessIdx = session.idx || ((session.num-1)%3)+1;
+  const d = new Date(start);
+  d.setDate(d.getDate() + (session.week-1)*7 + (offsets[sessIdx-1]||0));
+  return d;
+}
+function fmtDate(d){
+  if (!d) return '';
+  return d.toLocaleDateString('ar-EG-u-nu-latn', {day:'numeric', month:'numeric', year:'numeric'});
+}
+function nextSession(){
+  return SESSIONS.find(s => !state.logs[s.num]) || null;
+}
+
+function refreshHeaderChipsHead(){
+  const a = activeStudent();
+  const cs = $('#chipStudent'); if (cs) cs.textContent = a ? a.name : '—';
+  const ca = $('#chipActor');
+  if (ca) ca.textContent = (state.actor.name || '(بدون اسم)') + ' · ' + ({admin:'مسؤول / Admin', coach:'مدرب', trainee:'رامي / طالب', viewer:'مشاهد'}[state.actor.role] || state.actor.role);
+}
+function renderDashboard(){
+  const list = criteriaWithState();
+  const avgs = domainAverages();
+  const overall = avgs['Overall'];
+
+  $('#chipPhase').textContent = (nextSession() ? (nextSession().phase||'') : 'اكتمل البرنامج');
+  const doneCount = SESSIONS.filter(s=>state.logs[s.num]).length;
+  $('#chipSessions').textContent = doneCount + ' / 36 مسجلة';
+
+  const logs = Object.entries(state.logs)
+    .map(([n,l]) => ({num:Number(n), ...l}))
+    .sort((a,b)=>a.num-b.num);
+  const attended = logs.filter(l=>isAttended(l.attendance));
+
+  // latest 60-shot equivalent: last session with series
+  let latest60 = null;
+  for (let i=logs.length-1;i>=0;i--){
+    const a = logAvgShot(logs[i]);
+    if (a!=null){ latest60 = a*60; break; }
+  }
+  $('#chipScore').textContent = latest60!=null ? fmt(latest60,1) : '—';
+  const attRate = logs.length ? attended.length/logs.length : null;
+  $('#chipAttendance').textContent = attRate!=null ? fmt(attRate*100,0)+'%' : '—';
+  refreshHeaderChipsHead();
+
+  // level hero
+  $('#dashLevel').textContent = overall!=null ? overall.toFixed(2) : '—';
+  $('#dashLevelMeter').style.width = overall!=null ? (overall*10)+'%' : '0%';
+  $('#dashLevelSub').textContent = overall!=null
+    ? 'المستوى: ' + levelLabel(overall) + ' — الهدف العام ' + (CRITERIA.length ? (CRITERIA.reduce((t,c)=>t+(c.target||0),0)/CRITERIA.length).toFixed(2) : '—') + ' من 10'
+    : 'أدخل التقييم الأولي من صفحة «التقييم الفني» لبدء القياس';
+
+  const domNames = [['Technical','#1663c7'],['Mental','#009444'],['Physical','#e4002b']];
+  $('#domainBars').innerHTML = domNames.map(([d,col])=>{
+    const v = avgs[d];
+    const targetCrit = CRITERIA.filter(c=>String(c.domain).trim()===d);
+    const tavg = targetCrit.length ? targetCrit.reduce((t,c)=>t+(c.target||0),0)/targetCrit.length : null;
+    return `<div class="mini-bar"><span class="nm">${esc(d)}</span><span class="track"><i style="width:${v!=null?v*10:0}%;background:${col}"></i></span><span class="vl">${v!=null ? v.toFixed(2)+' / '+ (tavg!=null?tavg.toFixed(1):'') : '—'}</span></div>`;
+  }).join('');
+
+  // progress
+  const pctDone = SESSIONS.length ? doneCount/SESSIONS.length : 0;
+  $('#dashProgressBar').style.width = (pctDone*100)+'%';
+  $('#dashProgressText').textContent = doneCount
+    ? `أنجزت ${doneCount} من ${SESSIONS.length} جلسة (${fmt(pctDone*100,0)}%)`
+    : 'ابدأ بتسجيل أول جلسة لتظهر الإحصائيات هنا';
+  const ns = nextSession();
+  $('#dashNext').innerHTML = ns
+    ? `<div class="small" style="font-weight:800;color:var(--navy);margin-bottom:6px">الجلسة القادمة</div>
+       <div style="font-weight:800">S${esc(ns.num)} · أسبوع ${esc(ns.week)} · ${esc(ns.type)}</div>
+       <div class="small" style="margin:4px 0 10px">${esc(ns.goal)}</div>
+       <button class="btn" onclick="openSession(${ns.num})">فتح كارت الجلسة</button>
+       <button class="btn ghost" onclick="gotoLog(${ns.num})">تسجيلها</button>`
+    : `<div class="small" style="font-weight:800;color:var(--ok)">اكتملت جلسات البرنامج الـ36 — راجع التقييم الختامي في صفحة التقييم الفني.</div>`;
+
+  // tiles
+  $('#tileAttendance').textContent = attRate!=null ? fmt(attRate*100,0)+'%' : '—';
+  $('#tileAttendanceSub').textContent = attended.length + ' حضور فعلي من ' + logs.length + ' مسجلة (Present/Late/Make-up)';
+  $('#tileAttendanceBar').style.width = attRate!=null ? (attRate*100)+'%' : '0%';
+
+  const liveActual = attended.reduce((t,l)=>t+(num(l.live)||0),0);
+  $('#tileLive').textContent = fmt(liveActual);
+  $('#tileLiveSub').textContent = 'من المخطط الكلي ' + fmt(TOTAL_PLANNED_LIVE) + ' طلقة (' + fmt(TOTAL_PLANNED_LIVE? liveActual/TOTAL_PLANNED_LIVE*100:0,0) + '%)';
+  $('#tileLiveBar').style.width = (TOTAL_PLANNED_LIVE? Math.min(100, liveActual/TOTAL_PLANNED_LIVE*100):0)+'%';
+
+  let plannedAU = 0, actualAU = 0, hasAU=false;
+  logs.forEach(l=>{
+    const s = sessByNum[l.num];
+    const au = logAU(l);
+    if (s && s.loadAU!=null && au!=null){ plannedAU += s.loadAU; actualAU += au; hasAU=true; }
+  });
+  const loadExec = (hasAU && plannedAU>0) ? actualAU/plannedAU : null;
+  $('#tileLoad').textContent = loadExec!=null ? fmt(loadExec*100,0)+'%' : '—';
+  $('#tileLoadSub').textContent = loadExec!=null ? ('فعلي ' + fmt(actualAU) + ' AU ÷ مخطط ' + fmt(plannedAU) + ' AU') : 'فعلي ÷ مخطط الجلسات المسجلة';
+  $('#tileLoadBar').style.width = loadExec!=null ? Math.min(100, loadExec*100)+'%' : '0%';
+
+  let lastAvg=null, bestSer=null, readySum=0, readyN=0;
+  logs.forEach(l=>{
+    const a = logAvgShot(l); if (a!=null) lastAvg=a;
+    const b = logBest(l); if (b!=null) bestSer = bestSer==null? b : Math.max(bestSer,b);
+    const r = num(l.readiness); if (r!=null){ readySum+=r; readyN++; }
+  });
+  $('#tileAvgShot').textContent = lastAvg!=null ? lastAvg.toFixed(2) : '—';
+  $('#tileAvgShotSub').textContent = lastAvg!=null ? ('≈ ' + fmt(lastAvg*60,1) + ' من 60 طلقة') : 'من سلاسل التسجيل';
+  $('#tileBest').textContent = bestSer!=null ? bestSer.toFixed(1) : '—';
+  $('#tileReady').textContent = readyN ? (readySum/readyN).toFixed(1) : '—';
+
+  // weekly planned load chart (bars, no dual axis)
+  const maxAU = Math.max(...Object.values(WEEKS).map(w=>w.plannedAU||0).filter(v=>v>0), 1);
+  let maxWeek = 1;
+  for (let w=1;w<=12;w++) if ((WEEKS[w].plannedAU||0) >= (WEEKS[maxWeek].plannedAU||0)) maxWeek=w;
+  $('#weekLoadChart').innerHTML = Array.from({length:12},(_,i)=>{
+    const w=i+1, au=WEEKS[w].plannedAU||0;
+    const rel = au/maxAU;
+    const cls = rel < 0.65 ? 'Light' : rel < 0.80 ? 'Moderate' : rel < 0.95 ? 'High' : 'Maximal';
+    const col = cls==='Light' ? '#f7bf14' : cls==='Moderate' ? '#1663c7' : cls==='High' ? '#e4002b' : '#009444';
+    const doneW = SESSIONS.filter(s=>s.week===w && state.logs[s.num]).length;
+    return `<div class="mini-bar"><span class="nm">أسبوع ${w}</span><span class="track"><i style="width:${fmt(rel*100)}%;background:${col}"></i></span><span class="vl">${fmt(au)} AU <span class="small">(${doneW}/3)</span></span></div>`;
+  }).join('');
+  $('#weekLoadNote').innerHTML = 'ذروة الحمل في الأسبوع ' + maxWeek + ' (' + fmt(WEEKS[maxWeek].plannedAU||0) + ' AU). التصنيف النسبي: خفيف &lt;65% · متوسط 65–79% · عالٍ 80–94% · أقصى ≥95% من الذروة. أسابيع التفريغ (Deload/Taper): 4، 8، 12.';
+
+  // priorities top 5 gaps
+  const gaps = list.filter(c=>c.gap!=null && c.gap>0).sort((a,b)=>(b.gap-a.gap) || (a.code<b.code?-1:1)).slice(0,5);
+  $('#priorityList').innerHTML = gaps.length ? gaps.map(c=>{
+    const tagCls = c.gap>=3?'bad':c.gap>=2?'warn':'info';
+    const exNames = (c.s1||[]).map(code=>{
+      const e = exByCode[code];
+      return e ? `${esc(e.code)} — ${esc(e.name)}` : esc(code);
+    }).join('<br>');
+    return `<div style="padding:10px 0;border-bottom:1px solid var(--line)">
+      <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+        <span class="domain-dot" style="background:${domainColor(c.domain)}"></span>
+        <b>${esc(c.code)}</b><span style="font-weight:800">${esc(c.name)}</span>
+        <span class="tag ${tagCls}">فجوة ${fmt(c.gap,1)}</span>
+        <span class="tag gray">${c.current} ← ${c.target}</span>
+      </div>
+      <div class="small" style="margin-top:5px">${exNames || 'اختر تمرينًا من بنك التمارين'}</div>
+    </div>`;
+  }).join('') : `<div class="empty" style="padding:22px 10px"><div class="big">✅</div>${overall!=null ? 'لا توجد فجوات مفتوحة — كل المعايير بلغت هدفها أو تجاوزته.' : 'أدخل درجات التقييم لتظهر أولويات التطوير هنا.'}</div>`;
+
+  // recent logs
+  const recent = [...logs].slice(-6).reverse();
+  $('#recentLogs').innerHTML = recent.length ? `<div style="overflow-x:auto"><table>
+    <thead><tr><th>الجلسة</th><th>الحضور</th><th>جاهزية</th><th>طلقات حية</th><th>متوسط الطلقة</th><th>الحمل AU</th><th>الخطأ الرئيسي</th></tr></thead>
+    <tbody>${recent.map(l=>{
+      const a = logAvgShot(l); const au = logAU(l);
+      return `<tr><td><b>S${l.num}</b> <span class="small">أسبوع ${esc(l.week|| (sessByNum[l.num]?sessByNum[l.num].week:''))}</span></td>
+      <td>${esc(l.attendance||'—')}</td><td>${l.readiness!=null?esc(l.readiness):'—'}</td>
+      <td>${l.live!=null?fmt(num(l.live)):'—'}</td><td>${a!=null?a.toFixed(2):'—'}</td>
+      <td>${au!=null?fmt(au):'—'}</td><td>${esc(l.mainError||'—')}</td></tr>`;
+    }).join('')}</tbody></table></div>`
+    : `<div class="empty"><div class="big">🎯</div>لا توجد جلسات مسجلة بعد — سجّل أول جلسة وستظهر إحصائياتك هنا فورًا.</div>`;
+}
+
+/* ============================================================
+   Schedule
+============================================================ */
+function compHintText(){
+  const cd = state.settings.compDate;
+  if (!cd) return 'لم يُحدَّد تاريخ بطولة — أضفه ليحسب التطبيق أسبوع البطولة وعامل التخفيف (Taper).';
+  const start = state.settings.startDate ? new Date(state.settings.startDate+'T00:00:00') : null;
+  const comp = new Date(cd+'T00:00:00');
+  if (!start) return 'أدخل تاريخ بداية الأسبوع 1 أولًا لحساب موقع البطولة داخل البرنامج.';
+  const diffDays = Math.floor((comp-start)/86400000);
+  if (diffDays < 0) return 'تاريخ البطولة قبل بداية البرنامج.';
+  const wk = Math.floor(diffDays/7)+1;
+  return wk>=1 && wk<=12
+    ? `البطولة في الأسبوع ${wk} من البرنامج — سيُطبَّق تخفيف الحمل في الأسبوع الذي يسبقها (عامل Taper ‏0.7) والتنافس ‏0.5 حسب خطة الحمل.`
+    : `البطولة بعد نهاية البرنامج (${wk} أسبوع من البداية).`;
+}
+
+function renderSchedule(){
+  $('#startDate').value = state.settings.startDate || '';
+  $('#traineeLevel').value = state.settings.level || 'Intermediate';
+  $('#compDate').value = state.settings.compDate || '';
+  $('#targetImprovement').value = state.settings.targetImprovement ?? 10;
+  $('#compHint').textContent = compHintText();
+
+  const phaseColors = {'Phase 1':'#1663c7','Phase 2':'#009444','Phase 3':'#e4002b'};
+  let html = '';
+  for (let w=1; w<=12; w++){
+    const info = WEEKS[w] || {};
+    const sess = SESSIONS.filter(s=>s.week===w);
+    const done = sess.filter(s=>state.logs[s.num]).length;
+    const phase = sess[0] ? sess[0].phase : '';
+    const totalLive = sess.reduce((t,s)=>t+(s.live||0),0);
+    const totalDry = sess.reduce((t,s)=>t+(s.dry||0),0);
+    html += `<div class="week-card">
+      <div class="week-head" onclick="toggleWeek(${w})">
+        <span class="phase-chip" style="background:${phaseColors[phase]||'#66738d'}">${esc(phase)}</span>
+        <span class="wk">الأسبوع ${w}</span>
+        <span class="theme">${esc(info.theme||'')}</span>
+        <span class="tag ${info.wtype && /deload|taper/i.test(info.wtype) ? 'warn' : 'gray'}">${esc(info.wtype||'')}</span>
+        <span class="tag info">حي ${fmt(totalLive)} · جاف ${fmt(totalDry)}</span>
+        <span class="tag ${done===3?'ok':done>0?'warn':'gray'}">${done}/3 جلسات</span>
+        <span class="tag gray">حمل ${fmt(info.plannedAU||0)} AU</span>
+      </div>
+      <div class="sessions-grid" id="weekBody${w}" style="display:${w===1?'grid':'none'}">
+        ${sess.map(s=>{
+          const logged = !!state.logs[s.num];
+          const d = sessionDate(s);
+          const log = state.logs[s.num];
+          const a = log ? logAvgShot(log) : null;
+          return `<div class="session-mini ${logged?'done':''}">
+            <h4>S${esc(s.num)} · ${esc(s.type)} ${logged?'<span class="tag ok">مسجلة ✓</span>':''}</h4>
+            <div class="small">${d?fmtDate(d):''} ${s.test?('· <b style="color:var(--bad)">'+esc(s.test)+'</b>'):''}</div>
+            <div class="goal">${esc(s.goal)}</div>
+            <div class="kv"><span>حي: ${fmt(s.live||0)}</span><span>جاف: ${fmt(s.dry||0)}</span><span>RPE ${s.rpe!=null?s.rpe:'—'}</span><span>${fmt(s.loadAU||0)} AU</span>${a!=null?`<span>متوسط الطلقة: ${a.toFixed(2)}</span>`:''}</div>
+            <button class="btn ghost open-btn" onclick="openSession(${s.num})">فتح الجلسة</button>
+            <button class="btn ghost open-btn" onclick="gotoLog(${s.num})">تسجيلها</button>
+          </div>`;
+        }).join('')}
+      </div>
+    </div>`;
+  }
+  $('#weeksList').innerHTML = html;
+}
+function toggleWeek(w){
+  const el = document.getElementById('weekBody'+w);
+  if (!el) return;
+  el.style.display = el.style.display === 'none' ? 'grid' : 'none';
+}
+
+/* ============================================================
+   Session detail
+============================================================ */
+function openSession(n){
+  $('#sessionSelect').value = String(n);
+  showView('sessionDetail');
+}
+function gotoLog(n){
+  $('#logSession').value = String(n);
+  fillFromPlan(n);
+  showView('log');
+}
+function optionList(sel, selectedAny){
+  sel.innerHTML = SESSIONS.map(s=>`<option value="${s.num}">S${s.num} · أسبوع ${s.week} · ${esc(s.type)}</option>`).join('');
+}
+function renderSessionDetail(){
+  const sel = $('#sessionSelect');
+  if (!sel.options.length) optionList(sel);
+  const n = Number(sel.value || 1);
+  const s = sessByNum[n];
+  if (!s) return;
+  const d = sessionDate(s);
+  const blocks = BLOCKS[n] || [];
+  const totalMin = blocks.reduce((t,b)=>t+(b.duration||0),0);
+  const liveTotal = blocks.reduce((t,b)=>t+(b.live||0),0);
+  const dryTotal = blocks.reduce((t,b)=>t+(b.dry||0),0);
+
+  $('#sessionHead').innerHTML = `
+    <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+      <h3 style="font-size:18px;font-weight:800">الجلسة ${s.num}</h3>
+      <span class="tag info">${esc(s.phase)}</span><span class="tag gray">أسبوع ${s.week} · الجلسة ${s.idx}</span>
+      <span class="tag gray">${esc(s.type)}</span>
+      ${s.test?`<span class="tag bad">${esc(s.test)}</span>`:''}
+      ${d?`<span class="tag gray">${fmtDate(d)}</span>`:''}
+    </div>
+    <p style="margin:10px 0 4px;font-size:14.5px;line-height:1.8"><b>الهدف:</b> ${esc(s.goal)}</p>
+    <p class="small" style="line-height:1.8"><b>نقاط التركيز الفنية:</b> ${esc(s.points)}</p>
+    <div class="kv" style="margin-top:10px">
+      <span>المخطط: حي ${fmt(s.live||0)} · جاف ${fmt(s.dry||0)}</span>
+      <span>RPE مخطط ${s.rpe!=null?s.rpe:'—'}</span><span>حمل ${fmt(s.loadAU||0)} AU</span>
+      <span>بلوكات: ${blocks.length} · المدة ${fmt(totalMin)} دقيقة</span>
+      <span>مجموع البلوكات — حي ${fmt(liveTotal)} · جاف ${fmt(dryTotal)}</span>
+    </div>
+    <div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap">
+      <button class="btn" onclick="gotoLog(${s.num})">تسجيل تنفيذ الجلسة</button>
+      <button class="btn ghost" onclick="window.print()">طباعة الكارت</button>
+    </div>`;
+
+  if (!blocks.length){
+    $('#sessionBlocks').innerHTML = `<div class="empty"><div class="big">🧩</div>لا توجد بلوكات تفصيلية لهذه الجلسة في قاعدة البيانات.</div>`;
+    return;
+  }
+  $('#sessionBlocks').innerHTML = blocks.map(b=>{
+    const ex = b.code ? exByCode[b.code] : null;
+    const dom = ex ? ex.domain : '';
+    const how = ex ? ex.how : '';
+    const coach = ex ? ex.coach : (b.notes||'');
+    const succ = ex ? ex.success : '';
+    const dosage = b.dosage || (ex?ex.dosage:'');
+    const shotsTxt = b.live ? `${fmt(b.live)} طلقة حية` : (b.dry ? `${fmt(b.dry)} طلقة جافة` : '');
+    const from = b.from!=null ? fmt(b.from) : '';
+    const to = b.to!=null ? fmt(b.to) : '';
+    return `<div class="block-row">
+      <div class="block-time">${from}–${to} د<span class="dur">${fmt(b.duration||0)} دقيقة</span>${shotsTxt?`<span class="tag ${b.live?'info':'gray'}">${shotsTxt}</span>`:''}</div>
+      <div class="block-body">
+        <div class="bt"><span class="domain-dot" style="background:${domainColor(dom)}"></span><span>${esc(b.name||b.type)}</span>
+        ${b.code?`<span class="mono-code">${esc(b.code)}</span>`:''}
+        ${b.type?`<span class="tag gray">${esc(b.type)}</span>`:''}
+        ${ex && ex.criterion?`<span class="tag info">${esc(ex.criterion)}</span>`:''}
+        ${ex && ex.level?`<span class="tag gray">${esc(ex.level)}</span>`:''}</div>
+        ${ex && ex.name && ex.name!==b.name ? `<p style="font-weight:700;color:var(--navy)">${esc(ex.name)}</p>`:''}
+        ${how?`<p>${esc(how)}</p>`:''}
+        ${dosage?`<p><b>الجرعة المقترحة:</b> ${esc(dosage)}</p>`:''}
+        ${coach?`<p><b>ملاحظات المدرب / أخطاء شائعة:</b> ${esc(coach)}</p>`:''}
+        ${succ?`<p class="succ">مؤشر النجاح: ${esc(succ)}</p>`:''}
+        ${ex && ex.env?`<p class="small">البيئة: ${esc(ex.env)}${ex.rpe!=null?(' · RPE '+ex.rpe):''}</p>`:''}
+      </div>
+    </div>`;
+  }).join('');
+}
+
+/* ============================================================
+   Exercise Bank
+============================================================ */
+function uniqSorted(arr){
+  return [...new Set(arr.filter(v=>v!=null && String(v).trim()!=='').map(v=>String(v).trim()))].sort();
+}
+function initBankFilters(){
+  const domains = uniqSorted(EXERCISES.map(e=>e.domain));
+  const crits = uniqSorted(EXERCISES.map(e=>e.criterion));
+  const envs = uniqSorted(EXERCISES.map(e=>e.env));
+  const levels = uniqSorted(EXERCISES.map(e=>e.level));
+  $('#bankDomain').innerHTML = '<option value="">الكل</option>' + domains.map(v=>`<option>${esc(v)}</option>`).join('');
+  $('#bankCriterion').innerHTML = '<option value="">الكل</option>' + crits.map(v=>`<option>${esc(v)}</option>`).join('');
+  $('#bankEnv').innerHTML = '<option value="">الكل</option>' + envs.map(v=>`<option>${esc(v)}</option>`).join('');
+  $('#bankLevel').innerHTML = '<option value="">الكل</option>' + levels.map(v=>`<option>${esc(v)}</option>`).join('');
+  ['bankSearch','bankDomain','bankCriterion','bankEnv','bankLevel'].forEach(id=>{
+    document.getElementById(id).addEventListener(id==='bankSearch'?'input':'change', renderBank);
+  });
+  const counts = {};
+  EXERCISES.forEach(e=>{ const d=String(e.domain||'General'); counts[d]=(counts[d]||0)+1; });
+  $('#bankCounts').innerHTML = Object.entries(counts).map(([d,c])=>`<span class="tag gray" style="font-size:12px;padding:5px 12px"><span class="domain-dot" style="background:${domainColor(d)}"></span> ${esc(d)}: ${c}</span>`).join('');
+}
+function renderBank(){
+  const q = ($('#bankSearch').value||'').trim().toLowerCase();
+  const fDom = $('#bankDomain').value, fCrit = $('#bankCriterion').value,
+        fEnv = $('#bankEnv').value, fLvl = $('#bankLevel').value;
+  const list = EXERCISES.filter(e=>{
+    if (fDom && e.domain!==fDom) return false;
+    if (fCrit && e.criterion!==fCrit) return false;
+    if (fEnv && e.env!==fEnv) return false;
+    if (fLvl && e.level!==fLvl) return false;
+    if (q){
+      const hay = [e.code,e.name,e.skill,e.how,e.coach,e.success,e.criterion].join(' ').toLowerCase();
+      if (!hay.includes(q)) return false;
+    }
+    return true;
+  });
+  $('#bankCount').textContent = 'عرض ' + list.length + ' من ' + EXERCISES.length + ' تمرينًا';
+  $('#bankGrid').innerHTML = list.length ? list.map(e=>`
+    <div class="card ex-card">
+      <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+        <span class="domain-dot" style="background:${domainColor(e.domain)}"></span>
+        <span class="mono-code">${esc(e.code)}</span>
+        ${e.criterion?`<span class="tag info">${esc(e.criterion)}</span>`:''}
+        ${e.level?`<span class="tag gray">${esc(e.level)}</span>`:''}
+        ${e.env?`<span class="tag gray">${esc(e.env)}</span>`:''}
+      </div>
+      <h4>${esc(e.name)}</h4>
+      ${e.skill?`<div class="small" style="font-weight:700;color:var(--navy)">${esc(e.skill)}</div>`:''}
+      ${e.dosage?`<div style="margin-top:6px"><span class="tag" style="background:#eef2fa;color:var(--navy)">الجرعة: ${esc(e.dosage)}</span>${e.rpe!=null?` <span class="tag gray">RPE ${e.rpe}</span>`:''}</div>`:''}
+      ${e.how?`<p>${esc(e.how)}</p>`:''}
+      <details>
+        <summary>ملاحظات المدرب ومؤشر النجاح</summary>
+        ${e.coach?`<p><b>نقاط التدريب / أخطاء شائعة:</b> ${esc(e.coach)}</p>`:''}
+        ${e.success?`<p class="succ" style="color:var(--ok);font-weight:700">مؤشر النجاح: ${esc(e.success)}</p>`:''}
+        ${e.key?`<p class="small">مفتاح: ${esc(e.key)}</p>`:''}
+      </details>
+    </div>`).join('')
+  : `<div class="empty" style="grid-column:1/-1"><div class="big">🔍</div>لا توجد تمارين مطابقة لعوامل التصفية الحالية — جرّب توسيع البحث.</div>`;
+}
+
+/* ============================================================
+   Logging
+============================================================ */
+function fillFromPlan(n){
+  const s = sessByNum[Number(n)];
+  if (!s) return;
+  const log = state.logs[s.num];
+  if (log){
+    $('#logDate').value = log.date || (state.settings.startDate ? isoDate(sessionDate(s)) : '');
+    $('#logAttendance').value = log.attendance || 'Present';
+    $('#logDelay').value = log.delay ?? 0;
+    $('#logSleep').value = log.sleep ?? '';
+    $('#logReady').value = log.readiness ?? '';
+    $('#logRPE').value = log.rpe ?? '';
+    $('#logDuration').value = log.duration ?? 90;
+    $('#logLive').value = log.live ?? '';
+    $('#logDry').value = log.dry ?? '';
+    $('#logExec').value = log.execution ?? '';
+    $('#logOutside').value = log.outside ?? '';
+    $('#logError').value = log.mainError || '';
+    $('#logNotes').value = log.notes || '';
+    $$('.series-input').forEach((inp,i)=>{ inp.value = (log.series && log.series[i]!=null) ? log.series[i] : ''; });
+  } else {
+    $('#logDate').value = state.settings.startDate ? isoDate(sessionDate(s)) : '';
+    $('#logAttendance').value = 'Present';
+    $('#logDelay').value = 0;
+    $('#logSleep').value = ''; $('#logReady').value = '';
+    $('#logRPE').value = s.rpe != null ? s.rpe : '';
+    $('#logDuration').value = 90;
+    $('#logLive').value = s.live != null ? s.live : '';
+    $('#logDry').value = s.dry != null ? s.dry : '';
+    $('#logExec').value = ''; $('#logOutside').value = '';
+    $('#logError').value = ''; $('#logNotes').value = '';
+    $$('.series-input').forEach(inp=>inp.value='');
+  }
+  updateSeriesPreview();
+}
+function isoDate(d){
+  if (!d) return '';
+  const p = n => String(n).padStart(2,'0');
+  return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate());
+}
+function currentSeriesValues(){
+  return $$('.series-input').map(i=> i.value==='' ? null : Number(i.value)).filter(v=>v!=null && !isNaN(v));
+}
+function updateSeriesPreview(){
+  const vals = currentSeriesValues();
+  const box = $('#seriesPreview');
+  if (!vals.length){ box.innerHTML=''; return; }
+  const sum = vals.reduce((a,b)=>a+b,0);
+  const avg = sum/(vals.length*10);
+  const best = Math.max(...vals);
+  box.innerHTML = `<span class="tag info">المجموع: ${sum.toFixed(1)}</span> <span class="tag ok">متوسط الطلقة: ${avg.toFixed(2)}</span> <span class="tag gray">أفضل سلسلة: ${best.toFixed(1)}</span> <span class="small">(${vals.length} سلسلة × 10 طلقات)</span>`;
+}
+function renderLogsTable(){
+  const entries = Object.entries(state.logs)
+    .map(([n,l])=>({num:Number(n), ...l}))
+    .sort((a,b)=>a.num-b.num);
+  $('#logsCount').textContent = entries.length ? entries.length + ' جلسة مسجلة' : '';
+  if (!entries.length){
+    $('#logsTable').innerHTML = `<div class="empty"><div class="big">📋</div>لا تسجيلات بعد — املأ النموذج أعلاه واضغط «حفظ التسجيل».</div>`;
+    return;
+  }
+  $('#logsTable').innerHTML = `<div style="overflow-x:auto"><table>
+    <thead><tr><th>الجلسة</th><th>التاريخ</th><th>الحضور</th><th>جاهزية</th><th>ساعات النوم</th><th>RPE</th><th>المدة</th><th>حي / جاف</th><th>السلاسل</th><th>متوسط الطلقة</th><th>تنفيذ فني</th><th>الحمل AU</th><th>الخطأ الرئيسي</th><th></th></tr></thead>
+    <tbody>${entries.map(l=>{
+      const s = sessByNum[l.num];
+      const a = logAvgShot(l); const au = logAU(l);
+      const seriesTxt = logSeries(l).join(' · ') || '—';
+      return `<tr>
+        <td><b>S${l.num}</b> <span class="small">أسبوع ${s?s.week:''}</span></td>
+        <td>${esc(l.date||'—')}</td>
+        <td>${esc(l.attendance||'—')}${num(l.delay)?(' <span class="tag warn">+'+esc(l.delay)+'د</span>'):''}</td>
+        <td>${l.readiness!=null?esc(l.readiness):'—'}</td>
+        <td>${l.sleep!=null?esc(l.sleep):'—'}</td>
+        <td>${l.rpe!=null?esc(l.rpe):'—'}</td>
+        <td>${l.duration!=null?esc(l.duration):'—'}</td>
+        <td>${l.live!=null?esc(l.live):'—'} / ${l.dry!=null?esc(l.dry):'—'}</td>
+        <td class="small" dir="ltr" style="text-align:left">${esc(seriesTxt)}</td>
+        <td>${a!=null?a.toFixed(2):'—'}</td>
+        <td>${l.execution!=null?esc(l.execution):'—'}</td>
+        <td>${au!=null?fmt(au):'—'}</td>
+        <td>${esc(l.mainError||'—')}</td>
+        <td><button class="btn ghost" style="padding:5px 10px;font-size:12px" onclick="deleteLog(${l.num})">حذف</button></td>
+      </tr>`;
+    }).join('')}</tbody></table></div>`;
+}
+function deleteLog(n){
+  if (!confirm('حذف تسجيل الجلسة S'+n+'؟')) return;
+  delete state.logs[n];
+  save();
+  renderLogsTable();
+  $('#chipSessions').textContent = SESSIONS.filter(s=>state.logs[s.num]).length + ' / 36 مسجلة';
+  toast('تم حذف تسجيل الجلسة S'+n);
+}
+function saveLog(ev){
+  ev.preventDefault();
+  const n = Number($('#logSession').value);
+  const series = $$('.series-input').map(i=> i.value==='' ? null : Number(i.value));
+  state.logs[n] = {
+    date: $('#logDate').value || '',
+    attendance: $('#logAttendance').value,
+    delay: num($('#logDelay').value),
+    sleep: num($('#logSleep').value),
+    readiness: num($('#logReady').value),
+    rpe: num($('#logRPE').value),
+    duration: num($('#logDuration').value),
+    live: num($('#logLive').value),
+    dry: num($('#logDry').value),
+    execution: num($('#logExec').value),
+    outside: num($('#logOutside').value),
+    mainError: $('#logError').value.trim(),
+    notes: $('#logNotes').value.trim(),
+    series,
+    savedAt: new Date().toISOString()
+  };
+  save();
+  renderLogsTable();
+  toast('تم حفظ تسجيل الجلسة S'+n+' — حدّثت الداشبورد تلقائيًا');
+}
+
+/* ============================================================
+   Assessment
+============================================================ */
+function priorityTag(p){
+  if (p==='Achieved') return '<span class="tag ok">Achieved ✓</span>';
+  if (p==='Urgent') return '<span class="tag bad">Urgent</span>';
+  if (p==='High') return '<span class="tag warn">High</span>';
+  if (p==='Medium') return '<span class="tag info">Medium</span>';
+  if (p==='Low') return '<span class="tag gray">Low</span>';
+  return '<span class="tag gray">—</span>';
+}
+function renderAssessment(){
+  const list = criteriaWithState();
+  const avgs = domainAverages();
+  const domOrder = ['Technical','Mental','Physical'];
+  $('#assessSummary').innerHTML = `<div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(180px,1fr))">
+    ${domOrder.map(d=>{
+      const v = avgs[d];
+      const tc = CRITERIA.filter(c=>String(c.domain).trim()===d);
+      const tavg = tc.length ? tc.reduce((t,c)=>t+(c.target||0),0)/tc.length : null;
+      return `<div class="tile" style="border:1px solid var(--line);border-radius:12px;padding:14px">
+        <div class="lbl" style="color:var(--muted);font-size:12px;font-weight:800"><span class="domain-dot" style="background:${domainColor(d)}"></span> ${esc(d)}</div>
+        <div style="font-size:24px;font-weight:800;margin:4px 0">${v!=null?v.toFixed(2):'—'}</div>
+        <div class="small">${levelLabel(v)} · الهدف ${tavg!=null?tavg.toFixed(2):'—'}</div>
+      </div>`;
+    }).join('')}
+    <div class="tile" style="border:1px solid var(--navy);border-radius:12px;padding:14px;background:#f4f7ff">
+      <div class="lbl" style="color:var(--muted);font-size:12px;font-weight:800">Overall</div>
+      <div style="font-size:24px;font-weight:800;margin:4px 0">${avgs['Overall']!=null?avgs['Overall'].toFixed(2):'—'}</div>
+      <div class="small">${levelLabel(avgs['Overall'])}</div>
+    </div>
+  </div>`;
+
+  $('#assessBody').innerHTML = list.map(c=>{
+    const exLinks = (c.s1||[]).map(code=>{
+      const e = exByCode[code];
+      return `<span class="mono-code" title="${esc(e?e.name:'')}">${esc(code)}</span>`;
+    }).join(' ');
+    const badgeBg = c.current!=null ? domainColor(c.domain) : '#c3cbdb';
+    return `<tr>
+      <td><span class="badge-num" style="background:${badgeBg}">${esc(c.code)}</span></td>
+      <td><b>${esc(c.name)}</b><div class="small">${esc(c.observe||'')}</div></td>
+      <td><span class="domain-dot" style="background:${domainColor(c.domain)}"></span> ${esc(c.domain)}</td>
+      <td><b>${c.target!=null?c.target:'—'}</b></td>
+      <td>${c.initial!=null?c.initial:'—'}</td>
+      <td><input type="number" class="score-input" min="1" max="10" step="0.5" value="${c.current!=null?c.current:''}" data-code="${esc(c.code)}" placeholder="—"></td>
+      <td>${c.gap!=null?('<b style="color:'+(c.gap>0?'var(--bad)':'var(--ok)')+'">'+fmt(c.gap,1)+'</b>'):'—'}</td>
+      <td>${c.pct!=null?fmt(c.pct*100,0)+'%':'—'}</td>
+      <td>${priorityTag(c.priority)}</td>
+      <td>${exLinks||'<span class="small">—</span>'}</td>
+    </tr>`;
+  }).join('');
+
+  $$('.score-input').forEach(inp=>{
+    inp.addEventListener('change', ()=>{
+      const code = inp.dataset.code;
+      const v = num(inp.value);
+      if (v==null || inp.value===''){ delete state.assessment[code]; }
+      else { state.assessment[code] = Math.max(0, Math.min(10, v)); }
+      save();
+      renderAssessment();
+      toast('تم تحديث ' + code + ' — حدّث المستوى في الداشبورد');
+    });
+  });
+}
+
+/* ============================================================
+   Mental supplement (Mental_Supplement_AirRifle.xlsx + docx)
+============================================================ */
+function renderMentalTable(hostId, sheetName){
+  const sh = (window.MENTAL_DATA||{})[sheetName];
+  if (!sh){ document.getElementById(hostId).innerHTML = '<div class="small">لا توجد بيانات</div>'; return; }
+  const header = sh.header || [];
+  const rows = sh.rows || [];
+  if (!rows.length){ document.getElementById(hostId).innerHTML = '<div class="small">لا توجد صفوف</div>'; return; }
+  let html = '<table class="assess-table" style="font-size:12px"><thead><tr>';
+  header.forEach(h => { html += `<th>${esc(h)}</th>`; });
+  html += '</tr></thead><tbody>';
+  rows.forEach(r => {
+    html += '<tr>';
+    header.forEach((_,i) => { html += `<td>${esc(r[i]||'')}</td>`; });
+    html += '</tr>';
+  });
+  html += '</tbody></table>';
+  document.getElementById(hostId).innerHTML = html;
+}
+function renderMental(){
+  const map = {
+    mentalWeeks:'Mental_12Week_Plan', mentalDaily:'Daily_Micro', mentalRoutines:'Routines_Scripts',
+    mentalPressure:'Pressure_Finals', mentalMeasure:'Measurement', mentalMap:'Exercise_Map',
+    mentalEval:'1_Evaluation', mentalCheck:'Weekly_Checklist'
+  };
+  Object.keys(map).forEach(id => renderMentalTable(id, map[id]));
+  renderMentalTools();
+}
+
+/* ============ Interactive mental tools (per student, persisted in state.students[].mental) ============ */
+function activeMental(){
+  const st = activeStudent();
+  if (!st) return freshMental();
+  if (!st.mental || typeof st.mental!=='object') st.mental = freshMental();
+  ['weekly','daily','routine','checklist'].forEach(k => { if (!st.mental[k] || typeof st.mental[k]!=='object') st.mental[k] = {}; });
+  if (!Array.isArray(st.mental.recoveries)) st.mental.recoveries = [];
+  if (!st.mental.pressure || typeof st.mental.pressure!=='object') st.mental.pressure = { week:'', note:'' };
+  return st.mental;
+}
+const MENTAL_WEEKLY_FIELDS = [
+  {k:'focus',    label:'تركيز Focus C11 (1–10)', min:1, max:10, step:0.5},
+  {k:'routine',  label:'التزام الروتين C12 % (0–100)', min:0, max:100, step:1},
+  {k:'anxiety',  label:'قلق/هدوء Anxiety — 10 = هادئ كامل', min:1, max:10, step:0.5},
+  {k:'recover',  label:'رجوع بعد خطأ C14 (طلقات للعودة للمتوسط)', min:0, max:10, step:1},
+  {k:'imagery',  label:'وضوح التصوّر Imagery C15 (1–10)', min:1, max:10, step:0.5},
+  {k:'halves',   label:'ثبات نصفين C16 (فرق متوسط 4–6 عن 1–3)', min:-3, max:3, step:0.01},
+  {k:'hr',       label:'زمن رجوع النبض (ثوانٍ) من أسبوع 7', min:5, max:180, step:1},
+  {k:'homeDays', label:'أيام الالتزام المنزلي (من 7)', min:0, max:7, step:1}
+];
+function mentalWeeklyAvg(r){
+  if (!r) return null;
+  const parts = [];
+  const f = num(r.focus);     if (f!=null) parts.push(f);
+  const ro = num(r.routine);  if (ro!=null) parts.push(ro/10);
+  const a = num(r.anxiety);   if (a!=null) parts.push(a);
+  const rc = num(r.recover);  if (rc!=null) parts.push(11-rc);
+  const im = num(r.imagery);  if (im!=null) parts.push(im);
+  return parts.length ? parts.reduce((s,v)=>s+v,0)/parts.length : null;
+}
+function mentalWeeklyAlert(avg){
+  if (avg==null) return {t:'—', bg:'#eef4ff', fg:'#33415c'};
+  if (avg>=8)   return {t:'ممتاز — حافظ على الروتين', bg:'#d8f5e6', fg:'#066b46'};
+  if (avg>=6.5) return {t:'جيد — ركّز على أضعف مؤشر', bg:'#fff7d1', fg:'#6b4e00'};
+  if (avg>=5)   return {t:'⚠ راجع مع المدرب: انظر أضعف عمود في الجدول', bg:'#ffe9d6', fg:'#8a4b00'};
+  return {t:'🔴 تدخّل: خفّف الضغط وأعد بناء الروتين أسبوعًا', bg:'#ffd9e2', fg:'#9b0032'};
+}
+function mentalVal(v){ return (v==null || v==='') ? '' : esc(v); }
+function mentalInputAttrs(field, cur){
+  return `type="number" min="${field.min}" max="${field.max}" step="${field.step}" value="${mentalVal(cur)}"`;
+}
+function renderMentalTools(){
+  const host = $('#mentalTools'); if (!host) return;
+  const st = activeStudent();
+  const nm = $('#mentalStudentName'); if (nm) nm.textContent = st ? st.name : '—';
+  const m = activeMental();
+  const wkSel = (sel) => Array.from({length:12}, (_,i)=>`<option value="${i+1}" ${String(sel)===String(i+1)?'selected':''}>الأسبوع ${i+1}</option>`).join('');
+
+  /* --- 1) weekly measurement --- */
+  const curWeek = m._weekSel || (Object.keys(m.weekly).length ? Math.max(...Object.keys(m.weekly).map(Number)) : 1);
+  const row = m.weekly[curWeek] || {};
+  let weeklyHints = '';
+  const av = mentalWeeklyAvg(row), al = mentalWeeklyAlert(av);
+  weeklyHints += `<div class="small" style="margin-top:6px">المتوسط الذهني: <b>${av!=null?av.toFixed(2):'—'}</b> · <span style="background:${al.bg};color:${al.fg};padding:2px 8px;border-radius:999px">${esc(al.t)}</span></div>`;
+  const hd = num(row.halves); if (hd!=null && hd < -0.15) weeklyHints += `<div class="small" style="color:#9b0032;margin-top:4px">⚠ فرق النصفين ${hd.toFixed(2)} أقل من −0.15 — لا ترفع جرعة MC بعد، راجع ثبات الأداء.</div>`;
+  const hr = num(row.hr); if (hr!=null && curWeek>=7 && hr>40) weeklyHints += `<div class="small" style="color:#8a4b00;margin-top:4px">زمن رجوع النبض ${hr}ث — الهدف ≤40ث في أسبوع 7 و≤30ث في أسبوع 11.</div>`;
+
+  /* trailing low-home-days warning */
+  const getW = (w) => m.weekly[w] || {};
+  if (curWeek>=2){
+    const a1 = num(getW(curWeek).homeDays), a0 = num(getW(curWeek-1).homeDays);
+    if (a1!=null && a0!=null && a1<4 && a0<4) weeklyHints += `<div class="small" style="color:#8a4b00;margin-top:4px">أيام الالتزام المنزلي أقل من 4 أسبوعين متتاليين — خفّف الجرعة إلى 5 دقائق يوميًا.</div>`;
+  }
+
+  const weeklyFieldsHtml = MENTAL_WEEKLY_FIELDS.map(f =>
+    `<label class="small" style="display:block">${esc(f.label)}<input class="mind-in" data-mwk="${curWeek}" data-field="${f.k}" ${mentalInputAttrs(f,row[f.k])} style="width:100%;margin-top:3px"></label>`
+  ).join('');
+
+  /* weekly table */
+  let tbl = `<table class="assess-table" style="font-size:12px"><thead><tr><th>الأسبوع</th>${MENTAL_WEEKLY_FIELDS.map(f=>`<th>${esc(f.label)}</th>`).join('')}<th>متوسط ذهني</th><th>تنبيه</th></tr></thead><tbody>`;
+  for (let w=1; w<=12; w++){
+    const r = m.weekly[w] || {};
+    const a = mentalWeeklyAvg(r), al2 = mentalWeeklyAlert(a);
+    tbl += `<tr><td><b>${w}</b></td>${MENTAL_WEEKLY_FIELDS.map(f=>`<td>${mentalVal(r[f.k])||'—'}</td>`).join('')}<td><b>${a!=null?a.toFixed(2):'—'}</b></td><td style="background:${al2.bg};color:${al2.fg}">${esc(al2.t)}</td></tr>`;
+  }
+  tbl += '</tbody></table>';
+  const avgs12 = Array.from({length:12},(_,i)=>mentalWeeklyAvg(m.weekly[i+1])).filter(v=>v!=null);
+  const avg12 = avgs12.length ? (avgs12.reduce((s,v)=>s+v,0)/avgs12.length).toFixed(2) : '—';
+
+  /* --- 2) daily micro routine --- */
+  const dWeeks = [1,3,7,10,12];
+  const dailyCells = dWeeks.map(w => {
+    const d = m.daily[w] || {};
+    const done = d.done ? '✓':'';
+    return `<td style="text-align:center"><label style="display:block"><input type="checkbox" class="mind-daily" data-week="${w}" ${d.done?'checked':''}> <span class="small">أسبوع ${w}</span> ${done?'<b style="color:var(--ok)">تم</b>':''}</label><input type="text" placeholder="ملاحظة المدرب" class="mind-dailynote" data-week="${w}" value="${mentalVal(d.note)}" style="width:100%;margin-top:4px;font-size:12px"></td>`;
+  }).join('');
+
+  /* --- 3) pressure ladder --- */
+  const pr = m.pressure || {};
+  const prWeekOpts = Array.from({length:12},(_,i)=>`<option value="${i+1}" ${String(pr.week||'')===String(i+1)?'selected':''}>أسبوع ${i+1}</option>`).join('');
+  const prSteps = [
+    {n:1, t:'استثارة بدنية', d:'أسبوع 7 · MA-02 — سكوات ×20 ثم 5 تركيبات جافة بتنفس 4/6، 3 جولات، بلا رماية حية'},
+    {n:2, t:'مقارنة اجتماعية خفيفة', d:'أسبوع 8–9 · MA-04 خفيف + MF-03'},
+    {n:3, t:'لعبة نقاط / عقوبة خفيفة', d:'أسبوع 10 · MA-03 للمتقدمين فقط، مرة أسبوعيًا'},
+    {n:4, t:'جمهور + ملاحظة مدرب', d:'أسبوع 11 · MA-06 + MR-05 — 9 من 10 طلقات بالروتين الكامل'},
+    {n:5, t:'محاكاة فاينل كاملة', d:'أسبوع 12 · CP-01/CP-04 + نقاط MC-05 عند 20/40/60'}
+  ];
+  const prCur = num(pr.week);
+  const prHtml = prSteps.map(s => {
+    const reached = prCur!=null && prCur>=s.n;
+    return `<div style="border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-bottom:8px;background:${reached?'#eef9f1':'#fbfcfe'}">
+      <b>الدرجة ${s.n}: ${esc(s.t)}</b> ${reached?'<span class="tag" style="background:var(--ok)">وصلت</span>':''}
+      <div class="small" style="margin-top:2px">${esc(s.d)}</div></div>`;
+  }).join('');
+
+  /* --- 4) routine builder (5 steps) --- */
+  const rt = m.routine || {};
+  const rtSteps = [
+    {k:'breath',  t:'1 — تنفّس',        ph:'مثال: زفير 4/6 بين الطلقات'},
+    {k:'look',    t:'2 — نظرة',         ph:'مثال: نظرة هادئة على الهدف ثم نقطة التصويب'},
+    {k:'cue',     t:'3 — كلمة إشارة',   ph:'مثال: «ثبات… إطلاق» (صياغة إيجابية بلا نفي)'},
+    {k:'mount',   t:'4 — تركيب وتصويب', ph:'مثال: تركيب كامل، صورة تصويب ثابتة'},
+    {k:'release', t:'5 — إطلاق ومتابعة',ph:'مثال: إطلاق خلال 5–8 ثوانٍ طبيعية ثم متابعة'}
+  ];
+  const rtHtml = rtSteps.map(s =>
+    `<label class="small" style="display:block;margin-bottom:8px"><b>${esc(s.t)}</b><input type="text" class="mind-routine" data-key="${s.k}" placeholder="${esc(s.ph)}" value="${mentalVal(rt[s.k])}" style="width:100%;margin-top:3px"></label>`
+  ).join('');
+  const rtFilled = rtSteps.filter(s => String(rt[s.k]||'').trim()).length;
+
+  /* --- 5) recoveries log (20s protocol) --- */
+  const recRows = m.recoveries.slice().reverse().map((r,i) => {
+    const idx = m.recoveries.length-1-i;
+    return `<tr><td>${esc(r.date||'')}</td><td>${esc(r.when||'')}</td><td>${esc(r.steps||'')}</td><td>${esc(r.result||'')}</td><td><button type="button" class="btn ghost sm mind-recdel" data-idx="${idx}">حذف</button></td></tr>`;
+  }).join('');
+  const recAvg = (() => {
+    const vals = m.recoveries.map(r=>num(r.shots)).filter(v=>v!=null);
+    return vals.length ? (vals.reduce((s,v)=>s+v,0)/vals.length).toFixed(1) : null;
+  })();
+
+  /* --- 6) coach checklist --- */
+  const chkQ = [
+    'هل طُبّقت مهارة G في كل سلسلة هذا الأسبوع؟',
+    'هل التزام الروتين ≥80%؟ (من أسبوع 9: ≥90%)',
+    'هل استُخدمت كلمة الضبط بعد أي طلقة <9.0؟ وطلقات العودة للمتوسط ≤1؟',
+    'التصوّر ≥5 أيام ووضوح ≥7؟',
+    'تنفس 4/6 بين الطلقات بلا حبس نَفَس أثناء التصويب؟',
+    'بوابة 1: الروتين ثابت أسبوعين ≥80% قبل أي ضغط مصطنع؟',
+    'بوابة 2: فرق النصفين ≥ −0.15 قبل رفع جرعة MC؟',
+    'بوابة 3: القلق/الهدوء ≥6/10 في جلسات الضغط وإلا توقف التصعيد؟',
+    'هل كُتب سطر ME-02 بعد كل سلسلة؟',
+    'مهارة واحدة فقط الأسبوع القادم؟'
+  ];
+  const chkHtml = chkQ.map((q,i) => {
+    const v = m.checklist['q'+i] || '';
+    const sel = (val) => v===val ? 'selected' : '';
+    return `<tr><td>${i+1}</td><td>${esc(q)}</td><td><select class="mind-check" data-key="q${i}"><option value="" ${sel('')}>—</option><option value="نعم" ${sel('نعم')}>نعم</option><option value="لا" ${sel('لا')}>لا</option><option value="جزئي" ${sel('جزئي')}>جزئي</option></select></td><td><input type="text" class="mind-checknote" data-key="n${i}" value="${mentalVal(m.checklist['n'+i])}" placeholder="رقم من Measurement أو ملاحظة" style="width:100%"></td></tr>`;
+  }).join('');
+
+  /* --- 7) C11–C16 from assessment --- */
+  const crit = criteriaWithState().filter(c => ['C11','C12','C13','C14','C15','C16'].includes(c.code));
+  const critHtml = crit.length ? `<table class="assess-table" style="font-size:12px"><thead><tr><th>المعيار</th><th>الحالي</th><th>الهدف</th><th>الفجوة</th><th>الأولوية</th></tr></thead><tbody>${
+    crit.map(c => `<tr><td><b>${esc(c.code)}</b> — ${esc(c.name||c.title||'')}</td><td>${c.current!=null?c.current:'—'}</td><td>${c.target!=null?c.target:'—'}</td><td>${c.gap!=null?c.gap:'—'}</td><td>${esc(c.priority||'—')}</td></tr>`).join('')
+  }</tbody></table><div class="small" style="margin-top:4px">هذه الدرجات تأتي من صفحة «التقييم الفني» — حدّثها هناك وتنعكس هنا فورًا.</div>` : '<div class="small">لا توجد معايير C11–C16 في التقييم الحالي.</div>';
+
+  host.innerHTML = `
+  <details open style="margin-bottom:12px"><summary style="font-weight:800;cursor:pointer">📏 القياس الأسبوعي — 8 مؤشرات (Measurement)</summary>
+    <div class="small" style="margin:6px 0 8px">أدخل أرقام الأسبوع الحالي؛ المتوسط والتنبيه يُحسبان تلقائيًا بنفس معادلة الملف الأصلي. متوسط 12 أسبوع حتى الآن: <b>${avg12}</b> (الهدف: ≥7.5 في الأسبوع 12).</div>
+    <label class="small">الأسبوع المعروض <select id="mindWeekSel" style="margin-inline-start:6px">${wkSel(curWeek)}</select></label>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;margin-top:10px">${weeklyFieldsHtml}</div>
+    ${weeklyHints}
+    <div style="overflow:auto;margin-top:12px">${tbl}</div>
+  </details>
+
+  <details style="margin-bottom:12px"><summary style="font-weight:800;cursor:pointer">🔁 روتين يومي 5–10 دقائق (Daily_Micro)</summary>
+    <div class="small" style="margin:6px 0 8px">علّم على الأيام المنفذة لكل أسبوع محوري. الهدف بعد أسبوع 3: ≥5 أيام من 7.</div>
+    <div style="overflow:auto"><table class="assess-table" style="font-size:12px"><tbody><tr>${dailyCells}</tr></tbody></table></div>
+  </details>
+
+  <details style="margin-bottom:12px"><summary style="font-weight:800;cursor:pointer">🎚️ سلم الضغط 5 درجات (Pressure_Finals)</summary>
+    <div class="small" style="margin:6px 0 8px">حدّد الدرجة الحالية للطالب — لا تتجاوز البوابات (الروتين ثابت أسبوعين، فرق النصفين ≥ −0.15، الهدوء ≥6/10).</div>
+    <label class="small">الدرجة الحالية <select id="mindPrWeek" style="margin-inline-start:6px"><option value="">— لم يبدأ —</option>${prWeekOpts}</select></label>
+    <input type="text" id="mindPrNote" placeholder="ملاحظة سلامة / سياق (إغماء، دوخة، توقف…)" value="${mentalVal(pr.note)}" style="width:100%;margin-top:8px">
+    <div style="margin-top:10px">${prHtml}</div>
+  </details>
+
+  <details style="margin-bottom:12px"><summary style="font-weight:800;cursor:pointer">✍️ بطاقة روتين الطلقة الواحدة — 5 خطوات (${rtFilled}/5 مكتملة)</summary>
+    <div class="small" style="margin:6px 0 8px">اكتب روتينك الخاص (C12 / MR-01). قاعدة الإلغاء: إن تجاوز التصويب 8–10 ثوانٍ أو اهتزت الصورة، أنزل وابدأ من الخطوة 1.</div>
+    ${rtHtml}
+  </details>
+
+  <details style="margin-bottom:12px"><summary style="font-weight:800;cursor:pointer">⏱️ سجل الرجوع بعد طلقة سيئة — بروتوكول 20 ثانية (${m.recoveries.length} سجل${recAvg!=null?', متوسط طلقات العودة '+recAvg:''})</summary>
+    <div class="small" style="margin:6px 0 8px">زفير 0–6ث ← كلمة ضبط 6–10ث ← روتين كامل 10–20ث (ME-01 + ME-04 + MF-04).</div>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px">
+      <label class="small">التاريخ/الوقت<input type="text" id="recWhen" placeholder="مثال: أسبوع 5 — سلسلة 3" style="width:100%;margin-top:3px"></label>
+      <label class="small">الخطوات المنفذة<input type="text" id="recSteps" placeholder="زفير + كلمة + روتين" style="width:100%;margin-top:3px"></label>
+      <label class="small">طلقات للعودة للمتوسط<input type="number" id="recShots" min="0" max="10" step="1" style="width:100%;margin-top:3px"></label>
+      <label class="small">النتيجة<input type="text" id="recResult" placeholder="مثال: عاد للمتوسط في طلقة" style="width:100%;margin-top:3px"></label>
+    </div>
+    <button type="button" class="btn" id="recAdd" style="margin-top:10px">+ إضافة سجل رجوع</button>
+    <div style="overflow:auto;margin-top:10px">${m.recoveries.length ? `<table class="assess-table" style="font-size:12px"><thead><tr><th>الوقت</th><th>السياق</th><th>الخطوات</th><th>النتيجة</th><th></th></tr></thead><tbody>${recRows}</tbody></table>` : '<div class="small">لا توجد سجلات بعد.</div>'}</div>
+  </details>
+
+  <details style="margin-bottom:12px"><summary style="font-weight:800;cursor:pointer">✅ قائمة متابعة المدرب الأسبوعية (Weekly_Checklist)</summary>
+    <div style="overflow:auto;margin-top:8px"><table class="assess-table" style="font-size:12px"><thead><tr><th>#</th><th>سؤال التحقق</th><th>نعم / لا / جزئي</th><th>دليل</th></tr></thead><tbody>${chkHtml}</tbody></table></div>
+    <label class="small" style="display:block;margin-top:8px">توقيع المدرب<input type="text" class="mind-checknote" data-key="sign" value="${mentalVal(m.checklist.sign)}" style="width:100%;margin-top:3px"></label>
+  </details>
+
+  <details><summary style="font-weight:800;cursor:pointer">🎯 تقييم C11–C16 الحالي (من التقييم الفني)</summary>
+    <div style="margin-top:8px">${critHtml}</div>
+  </details>`;
+
+  /* --- bindings --- */
+  const ws = $('#mindWeekSel');
+  if (ws) ws.addEventListener('change', e => { m._weekSel = Number(e.target.value); renderMentalTools(); });
+  $$('.mind-in').forEach(inp => inp.addEventListener('change', () => {
+    const w = inp.dataset.mwk, f = inp.dataset.field;
+    if (!m.weekly[w]) m.weekly[w] = {};
+    const v = num(inp.value);
+    if (v==null || inp.value==='') delete m.weekly[w][f]; else m.weekly[w][f] = v;
+    save(); renderMentalTools();
+  }));
+  $$('.mind-daily').forEach(cb => cb.addEventListener('change', () => {
+    const w = cb.dataset.week;
+    if (!m.daily[w]) m.daily[w] = {};
+    m.daily[w].done = cb.checked; save(); renderMentalTools();
+  }));
+  $$('.mind-dailynote').forEach(inp => inp.addEventListener('change', () => {
+    const w = inp.dataset.week;
+    if (!m.daily[w]) m.daily[w] = {};
+    m.daily[w].note = inp.value; save();
+  }));
+  const prWeek = $('#mindPrWeek');
+  if (prWeek) prWeek.addEventListener('change', e => { m.pressure.week = e.target.value; save(); renderMentalTools(); toast('تم تحديث درجة الضغط'); });
+  const prNote = $('#mindPrNote');
+  if (prNote) prNote.addEventListener('change', e => { m.pressure.note = e.target.value; save(); });
+  $$('.mind-routine').forEach(inp => inp.addEventListener('change', () => {
+    m.routine[inp.dataset.key] = inp.value; save(); renderMentalTools();
+  }));
+  const recAdd = $('#recAdd');
+  if (recAdd) recAdd.addEventListener('click', () => {
+    const when = ($('#recWhen').value||'').trim(), steps = ($('#recSteps').value||'').trim();
+    const shots = num($('#recShots').value), result = ($('#recResult').value||'').trim();
+    if (!when && !steps && !result){ toast('املأ السياق أو الخطوات أو النتيجة على الأقل'); return; }
+    m.recoveries.push({ date: new Date().toISOString().slice(0,10), when, steps, shots: shots!=null?shots:'', result });
+    save(); renderMentalTools(); toast('تمت إضافة سجل الرجوع');
+  });
+  $$('.mind-recdel').forEach(b => b.addEventListener('click', () => {
+    m.recoveries.splice(Number(b.dataset.idx),1); save(); renderMentalTools();
+  }));
+  $$('.mind-check').forEach(sel => sel.addEventListener('change', () => {
+    m.checklist[sel.dataset.key] = sel.value; save();
+  }));
+  $$('.mind-checknote').forEach(inp => inp.addEventListener('change', () => {
+    m.checklist[inp.dataset.key] = inp.value; save();
+  }));
+}
+
+/* ============================================================
+   Settings binding
+============================================================ */
+function bindSettings(){
+  $('#startDate').addEventListener('change', e=>{ state.settings.startDate=e.target.value; save(); renderSchedule(); renderSessionDetail(); toast('تم تحديث تاريخ بداية البرنامج'); });
+  $('#traineeLevel').addEventListener('change', e=>{ state.settings.level=e.target.value; save(); toast('تم تحديث المستوى: '+e.target.value); });
+  $('#compDate').addEventListener('change', e=>{ state.settings.compDate=e.target.value; save(); $('#compHint').textContent = compHintText(); });
+  $('#targetImprovement').addEventListener('change', e=>{ state.settings.targetImprovement = num(e.target.value) ?? 10; save(); });
+}
+
+/* ============================================================
+   Students & permissions — حذف مقيد للمعنيين فقط
+============================================================ */
+const ROLE_LABELS = { admin:'مسؤول / Admin', coach:'مدرب', trainee:'رامي / طالب', viewer:'مشاهد' };
+function seedStudentAssessment(st){
+  CRITERIA.forEach(c => { if (st.assessment[c.code]==null && c.initial!=null) st.assessment[c.code]=c.initial; });
+}
+function refreshHeaderChips(){
+  const a = activeStudent();
+  const chip = $('#chipStudent'); if (chip) chip.textContent = a ? a.name : '—';
+  const actorChip = $('#chipActor');
+  if (actorChip) actorChip.textContent = (state.actor.name || '(بدون اسم)') + ' · ' + (ROLE_LABELS[state.actor.role] || state.actor.role);
+}
+function refreshSettingsForm(){
+  const s = state.settings || defaultSettings();
+  const sd = $('#startDate'); if (sd) sd.value = s.startDate || '';
+  const tl = $('#traineeLevel'); if (tl) tl.value = s.level || 'Intermediate';
+  const cd = $('#compDate'); if (cd) cd.value = s.compDate || '';
+  const ti = $('#targetImprovement'); if (ti) ti.value = (s.targetImprovement==null ? 10 : s.targetImprovement);
+}
+function refreshForActiveStudent(){
+  syncActiveToTop();
+  refreshHeaderChips();
+  refreshSettingsForm();
+  renderDashboard(); renderSchedule(); renderSessionDetail(); renderLogsTable(); renderMental();
+  const logSel = $('#logSession');
+  if (logSel){
+    const next = (SESSIONS.find(s => !state.logs[s.num]) || SESSIONS[0] || {}).num;
+    logSel.value = String(next || 1);
+    fillFromPlan(logSel.value);
+  }
+  const compHint = $('#compHint'); if (compHint) compHint.textContent = compHintText();
+}
+function switchStudent(id, silent){
+  const target = state.students.find(st => st.id === id);
+  if (!target) return;
+  state.activeStudentId = id;
+  save();
+  if (!silent){ audit('تبديل الطالب النشط', 'أصبح النشط: ' + target.name); save(); }
+  refreshForActiveStudent();
+  renderStudents();
+}
+function renderAudit(){
+  const host = $('#auditLog'); if (!host) return;
+  if (!state.audit.length){ host.innerHTML = '<div class="empty"><div class="big">🗂️</div>لا توجد إجراءات مسجلة في سجل التدقيق بعد.</div>'; return; }
+  let html = '<table><thead><tr><th>الوقت</th><th>المنفذ</th><th>الصفة</th><th>الإجراء</th><th>التفاصيل</th></tr></thead><tbody>';
+  state.audit.forEach(a => {
+    html += `<tr><td>${esc(new Date(a.at).toLocaleString('ar-EG'))}</td><td>${esc(a.actor)}</td><td>${esc(ROLE_LABELS[a.role]||a.role)}</td><td><b>${esc(a.action)}</b></td><td>${esc(a.details)}</td></tr>`;
+  });
+  host.innerHTML = html + '</tbody></table>';
+}
+function renderStudents(){
+  const a = activeStudent();
+  refreshHeaderChips();
+  const blocked = deleteBlockReason(null);
+  const canDel = canDeleteStudents();
+  const hint = $('#actorHint');
+  if (hint){
+    hint.innerHTML = !canDel
+      ? '<b style="color:var(--bad)">الحذف معطّل:</b> الصلاحية الحالية لا تسمح بالحذف. للمعنيين فقط: اختر صفة «مدرب» أو «مسؤول / Admin» وأدخل اسم المنفذ (حرفان على الأقل).'
+      : '<b style="color:var(--ok)">أنت مخوَّل للحذف</b> بصفتك ' + esc(ROLE_LABELS[state.actor.role]) + '، لكن تظل محددات إضافية: لا حذف لآخر طالب، ولا للطالب النشط، مع تأكيد كتابي وسبب إلزامي.';
+  }
+  const body = $('#studentsBody');
+  if (body){
+    $('#studentsCount').textContent = state.students.length + ' طالب مسجل';
+    let html = '';
+    state.students.forEach((st, i) => {
+      const isActive = a && st.id === a.id;
+      const reason = deleteBlockReason(st);
+      const dis = reason ? 'disabled' : '';
+      html += `<tr>
+        <td>${i+1}</td>
+        <td><b>${esc(st.name)}</b>${isActive ? ' <span class="tag" style="background:var(--ok)">نشط</span>' : ''}</td>
+        <td>${esc(levelCodeLabel(st.settings.level))}</td>
+        <td>${Object.keys(st.logs||{}).length} / 36</td>
+        <td>${isActive ? 'الطالب الحالي' : '—'}</td>
+        <td style="white-space:nowrap">
+          ${isActive ? '' : `<button type="button" class="btn ghost sm" data-switch="${st.id}">جعله النشط</button> `}
+          <button type="button" class="btn danger sm" data-del="${st.id}" ${dis} title="${esc(reason||'حذف نهائي للطالب')}">حذف نهائي</button>
+        </td></tr>`;
+      if (reason && !isActive){
+        html += `<tr><td colspan="6" class="small" style="color:var(--warn)"><b>محدد الحذف:</b> ${esc(reason)}</td></tr>`;
+      }
+    });
+    body.innerHTML = html;
+  }
+  renderAudit();
+}
+/* ---- حذف نهائي مقيد: نافذة تأكيد كتابي + سبب + سجل تدقيق ---- */
+let pendingDeleteId = null;
+function openDeleteModal(id){
+  const st = state.students.find(x => x.id === id);
+  const reason = deleteBlockReason(st);
+  if (reason){ toast(reason); return; }
+  pendingDeleteId = id;
+  const logged = Object.keys(st.logs||{}).length;
+  $('#deleteModalDesc').innerHTML =
+    `أنت على وشك حذف الطالب <b>${esc(st.name)}</b> نهائيًا. سيتم حذف سجلاته (${logged} جلسة مسجلة) ودرجاته وإعداداته من هذا المتصفح، <b>ولا يمكن التراجع</b>. سيُسجَّل الإجراء باسمك وصفتك في سجل التدقيق.`;
+  $('#deleteTypedName').value = ''; $('#deleteReason').value = ''; $('#deleteAck').checked = false;
+  $('#deleteModalErr').textContent = '';
+  validateDeleteModal();
+  $('#deleteModal').classList.add('show');
+  setTimeout(()=>{ const i = $('#deleteTypedName'); if (i) i.focus(); }, 50);
+}
+function closeDeleteModal(){
+  pendingDeleteId = null;
+  $('#deleteModal').classList.remove('show');
+}
+function validateDeleteModal(){
+  const st = state.students.find(x => x.id === pendingDeleteId);
+  const btn = $('#confirmDeleteBtn'); if (!btn) return;
+  if (!st){ btn.disabled = true; return; }
+  const typedOk = $('#deleteTypedName').value.trim() === String(st.name).trim();
+  const reasonOk = $('#deleteReason').value.trim().length >= 3;
+  const ackOk = $('#deleteAck').checked;
+  btn.disabled = !(typedOk && reasonOk && ackOk);
+}
+function doDeleteStudent(){
+  const st = state.students.find(x => x.id === pendingDeleteId);
+  if (!st) return;
+  const block = deleteBlockReason(st);
+  if (block){ $('#deleteModalErr').textContent = block; return; }
+  const reasonText = $('#deleteReason').value.trim();
+  const gone = st.name;
+  const logged = Object.keys(st.logs||{}).length;
+  state.students = state.students.filter(x => x.id !== st.id);
+  audit('حذف طالب نهائي', `حُذف «${gone}» (${logged} جلسة مسجلة) — السبب: ${reasonText}`);
+  closeDeleteModal();
+  save();
+  refreshForActiveStudent();
+  renderStudents();
+  toast('تم حذف الطالب نهائيًا: ' + gone);
+}
+function bindStudentsUI(){
+  const nameEl = $('#actorName'), roleEl = $('#actorRole');
+  if (nameEl) nameEl.value = state.actor.name || '';
+  if (roleEl) roleEl.value = state.actor.role || 'coach';
+  if (nameEl) nameEl.addEventListener('change', e => { state.actor.name = e.target.value; save(); refreshHeaderChips(); renderStudents(); });
+  if (nameEl) nameEl.addEventListener('input', e => { state.actor.name = e.target.value; refreshHeaderChips(); const h = $('#actorHint'); renderStudents(); });
+  if (roleEl) roleEl.addEventListener('change', e => {
+    const prev = state.actor.role;
+    state.actor.role = e.target.value;
+    save(); refreshHeaderChips(); renderStudents();
+    toast('صفة المنفذ الآن: ' + (ROLE_LABELS[e.target.value]||e.target.value));
+    audit('تغيير صفة المنفذ', `من ${ROLE_LABELS[prev]||prev} إلى ${ROLE_LABELS[e.target.value]||e.target.value}`);
+    save();
+  });
+  const addBtn = $('#addStudentBtn');
+  if (addBtn) addBtn.addEventListener('click', () => {
+    const nm = ($('#newStudentName').value || '').trim();
+    if (nm.length < 2){ toast('أدخل اسم الطالب (حرفان على الأقل)'); return; }
+    const st = freshStudent(nm);
+    st.settings.level = $('#newStudentLevel').value || 'Intermediate';
+    seedStudentAssessment(st);
+    state.students.push(st);
+    $('#newStudentName').value = '';
+    state.activeStudentId = st.id;
+    save();
+    audit('إضافة طالب', 'أُضيف «' + nm + '» وأصبح النشط');
+    save();
+    refreshForActiveStudent(); renderStudents();
+    toast('تمت إضافة الطالب: ' + nm);
+  });
+  const body = $('#studentsBody');
+  if (body) body.addEventListener('click', e => {
+    const sw = e.target.closest('[data-switch]');
+    if (sw){ switchStudent(sw.dataset.switch); toast('تم تبديل الطالب النشط'); return; }
+    const del = e.target.closest('[data-del]');
+    if (del && !del.disabled) openDeleteModal(del.dataset.del);
+  });
+  const overlay = $('#deleteModal');
+  ['deleteTypedName','deleteReason'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.addEventListener('input', validateDeleteModal);
+  });
+  const ack = $('#deleteAck');
+  if (ack) ack.addEventListener('change', validateDeleteModal);
+  const confirmBtn = $('#confirmDeleteBtn');
+  if (confirmBtn) confirmBtn.addEventListener('click', doDeleteStudent);
+  const cancelBtn = $('#cancelDeleteBtn');
+  if (cancelBtn) cancelBtn.addEventListener('click', () => { closeDeleteModal(); toast('أُلغي حذف الطالب'); });
+  if (overlay) overlay.addEventListener('click', e => { if (e.target === overlay) closeDeleteModal(); });
+}
+
+/* ============================================================
+   Init
+============================================================ */
+(function init(){
+  // fix initial state shape guard
+  if (!state.settings || typeof state.settings!=='object') state.settings = {startDate:'', level:'Intermediate', compDate:'', targetImprovement:10};
+  if (!state.logs) state.logs = {};
+  if (!state.assessment) state.assessment = {};
+  // seed initial assessment values from workbook (week 1) if no saved values
+  let seeded = false;
+  CRITERIA.forEach(c=>{
+    if (state.assessment[c.code]==null && c.initial!=null){ state.assessment[c.code]=c.initial; seeded=true; }
+  });
+  if (seeded) save();
+
+  const logSel = $('#logSession');
+  optionList(logSel);
+  const logN = (SESSIONS.find(s=>!state.logs[s.num])||SESSIONS[0]||{}).num || 1;
+  logSel.value = String(logN);
+  logSel.addEventListener('change', ()=>fillFromPlan(logSel.value));
+  fillFromPlan(logSel.value);
+
+  const sessSel = $('#sessionSelect');
+  optionList(sessSel);
+  sessSel.value = '1';
+  sessSel.addEventListener('change', renderSessionDetail);
+
+  $$('.series-input').forEach(i=>i.addEventListener('input', updateSeriesPreview));
+  $('#logForm').addEventListener('submit', saveLog);
+  $('#fillPlanBtn').addEventListener('click', ()=>{ fillFromPlan($('#logSession').value); toast('تم الملء بالقيم المخططة للجلسة المختارة'); });
+  $('#resetLogBtn').addEventListener('click', ()=>{
+    $('#logForm').reset();
+    $('#logDuration').value = 90; $('#logDelay').value = 0;
+    updateSeriesPreview();
+  });
+
+  initBankFilters();
+  bindSettings();
+  refreshSettingsForm();
+  bindStudentsUI();
+  refreshHeaderChips();
+  const active = activeStudent();
+  if (active) seedStudentAssessment(active);
+  save();
+  renderDashboard();
+
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('./service-worker.js').catch(() => {});
+  }
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,3 @@
+# ملفات استخراج مؤقتة لا تُرفع
+extracted_*.txt
+extracted_*.json
