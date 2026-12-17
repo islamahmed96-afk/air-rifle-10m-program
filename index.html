@@ -235,6 +235,19 @@ footer{color:var(--muted); font-size:12px; text-align:center; padding:0 20px 30p
   .block-row{grid-template-columns:88px 1fr; gap:10px}
   .mini-bar .nm{width:92px}
 }
+
+/* ===== print: only the report card ===== */
+@media print{
+  body{background:#fff; color:#111; -webkit-print-color-adjust:exact; print-color-adjust:exact}
+  header, nav, footer, .no-print, .btn, .modal-overlay, .delete-modal{display:none !important}
+  .view{display:none !important}
+  #view-report{display:block !important}
+  main{padding:0; max-width:100%}
+  .view-report{margin-top:0}
+  .no-print-inline{display:none !important}
+  table{font-size:12px}
+  th,td{padding:5px 6px}
+}
 </style>
 </head>
 <body>
@@ -263,6 +276,7 @@ footer{color:var(--muted); font-size:12px; text-align:center; padding:0 20px 30p
   <button data-view="assessment">التقييم الفني</button>
   <button data-view="mental">المكمل الذهني</button>
   <button data-view="students">الطلاب والصلاحيات</button>
+  <button data-view="report">بطاقة الأداء</button>
 </nav>
 
 <main>
@@ -367,6 +381,11 @@ footer{color:var(--muted); font-size:12px; text-align:center; padding:0 20px 30p
       <div class="section-title"><h2>أولويات التطوير</h2><span class="hint">أكبر فجوات التقييم مقابل الهدف</span></div>
       <div id="priorityList"></div>
     </div>
+  </div>
+
+  <div class="card" style="margin-top:16px">
+    <div class="section-title"><h2>بطاقة أداء الطالب النشط</h2><span class="hint">اطبع بطاقة أداء الطالب النشط حاليًا (Ctrl+P) — ستظهر البطاقة وحدها مع إخفاء القائمة والأزرار.</span></div>
+    <a href="#" class="btn" data-goto="report">📄 عرض وطباعة بطاقة الطالب النشط</a>
   </div>
 
   <div class="card" style="margin-top:16px">
@@ -555,6 +574,11 @@ footer{color:var(--muted); font-size:12px; text-align:center; padding:0 20px 30p
   <div class="section-title"><h2>إدارة الطلاب والصلاحيات</h2><span class="hint">حذف طالب نهائي مقيد بالصفة والتأكيد الكتابي والسبب وسجل التدقيق</span></div>
 
   <div class="card" style="margin-bottom:14px">
+    <div class="section-title"><h2>بطاقة أداء طالب</h2><span class="hint">اطبع بطاقة أداء أي طالب مسجل (Ctrl+P) — ستظهر البطاقة وحدها مع إخفاء القائمة والأزرار.</span></div>
+    <a href="#" class="btn" data-goto="report">📄 عرض وطباعة بطاقة الطالب النشط</a>
+  </div>
+
+  <div class="card" style="margin-bottom:14px">
     <div class="section-title"><h2>منفذ الجلسة الحالي</h2><span class="hint">اختر صفتك — تتغير الصلاحيات فورًا</span></div>
     <div class="formgrid">
       <div class="field"><label>اسم المنفذ (المدرب / المسؤول / الرامي)</label><input type="text" id="actorName" placeholder="مثال: كابتن أحمد — المدرب الرئيسي"></div>
@@ -598,6 +622,46 @@ footer{color:var(--muted); font-size:12px; text-align:center; padding:0 20px 30p
   <div class="card">
     <div class="section-title"><h2>سجل التدقيق</h2><span class="hint">كل إجراءات الحذف والتبديل والإضافة</span></div>
     <div id="auditLog"></div>
+  </div>
+</section>
+
+<!-- ============ REPORT CARD ============ -->
+<section id="view-report" class="view">
+  <div class="section-title"><h2>بطاقة أداء الطالب</h2><span class="hint">لطباعة البطاقة فقط: استخدم Ctrl+P (أو cmd+P على Mac) — ستظهر البطاقة وحدها مع إخفاء القائمة والأزرار.</span></div>
+
+  <div id="reportStudentHeader" style="margin-bottom:18px"></div>
+
+  <div class="grid tiles" style="margin-bottom:18px">
+    <div class="card tile"><div class="lbl">المستوى الفني (من 10)</div><div class="val" id="reportLevel">—</div><div class="sub">المتوسط العام لكل المعايير مقابل الهدف</div></div>
+    <div class="card tile"><div class="lbl">المستوى التصنيفي</div><div class="val" id="reportLevelLabel">—</div><div class="sub">وفقًا لمتوسط الدرجات المسجلة</div></div>
+    <div class="card tile"><div class="lbl">الحضور</div><div class="val" id="reportAttendance">—</div><div class="sub">نسبة الجلسات المحضورة (Present / Late / Make-up)</div></div>
+    <div class="card tile"><div class="lbl">متوسط الطلقة الأخير</div><div class="val" id="reportAvgShot">—</div><div class="sub">من سلاسل التسجيل المسجلة</div></div>
+    <div class="card tile"><div class="lbl">أفضل سلسلة (من 10)</div><div class="val" id="reportBest">—</div><div class="sub">أعلى سلسلة داخل جلسة واحدة</div></div>
+    <div class="card tile"><div class="lbl">الجاهزية</div><div class="val" id="reportReady">—</div><div class="sub">متوسط تقييم الجاهزية قبل الجلسة (1–10)</div></div>
+  </div>
+
+  <div class="grid two" style="margin-bottom:18px">
+    <div class="card">
+      <div class="section-title"><h2>متوسطات النطاقات (Domains)</h2><span class="hint">التقني · الذهني · البدني</span></div>
+      <div id="reportDomains"></div>
+    </div>
+    <div class="card">
+      <div class="section-title"><h2>أولويات التطوير</h2><span class="hint">أكبر الفجوات بين الدرجة الحالية والهدف</span></div>
+      <div id="reportPriorities"></div>
+    </div>
+  </div>
+
+  <div class="card" style="margin-bottom:18px">
+    <div class="section-title"><h2>التقييم الفني حسب المعيار (22 معيارًا)</h2><span class="hint">الهدف · الحالي · الفجوة · النسبة · الأولوية</span></div>
+    <div style="overflow-x:auto"><table>
+      <thead><tr><th>الكود</th><th>المعيار</th><th>النطاق</th><th>الهدف</th><th>الحالي</th><th>الفجوة</th><th>النسبة</th><th>الأولوية</th></tr></thead>
+      <tbody id="reportCriteriaBody"></tbody>
+    </table></div>
+  </div>
+
+  <div class="card">
+    <div class="section-title"><h2>سجل الجلسات (التاريخ الكامل)</h2><span class="hint">كل الجلسات المسجلة للطالب النشط</span></div>
+    <div id="reportLogsBody" style="overflow-x:auto"></div>
   </div>
 </section>
 
@@ -958,6 +1022,7 @@ function showView(name){
   if (name==='assessment') renderAssessment();
   if (name==='mental') renderMental();
   if (name==='students') renderStudents();
+  if (name==='report') renderReport();
 }
 $$('#mainNav button').forEach(b => b.addEventListener('click', ()=>showView(b.dataset.view)));
 document.querySelectorAll('[data-goto]').forEach(el => el.addEventListener('click', ()=>showView(el.dataset.goto)));
@@ -1518,6 +1583,94 @@ function renderAssessment(){
       toast('تم تحديث ' + code + ' — حدّث المستوى في الداشبورد');
     });
   });
+}
+
+/* ============================================================
+   Report Card (printable student performance report)
+============================================================ */
+function renderReport(){
+  const st = activeStudent();
+  if (!st){ $('#view-report').innerHTML = '<div class="small">لا يوجد طالب نشط — اختر طالبًا أولاً من صفحة «إدارة الطلاب».</div>'; return; }
+  const list = criteriaWithState();
+  const avgs = domainAverages();
+  const overall = avgs['Overall'];
+  const logs = Object.entries(state.logs||{})
+    .map(([n,l]) => ({num:Number(n), ...l}))
+    .sort((a,b)=>a.num-b.num);
+  const attended = logs.filter(l=>isAttended(l.attendance));
+  const attRate = logs.length ? attended.length/logs.length : null;
+  let lastAvg=null, bestSer=null, readySum=0, readyN=0;
+  logs.forEach(l=>{
+    const a = logAvgShot(l); if (a!=null) lastAvg=a;
+    const b = logBest(l); if (b!=null) bestSer = bestSer==null? b : Math.max(bestSer,b);
+    const r = num(l.readiness); if (r!=null){ readySum+=r; readyN++; }
+  });
+
+  $('#reportStudentHeader').innerHTML = `
+    <div style="display:flex;flex-wrap:wrap;gap:16px;align-items:center;border-bottom:2px solid var(--line);padding-bottom:12px;margin-bottom:16px">
+      <div>
+        <div style="font-size:24px;font-weight:800;color:var(--navy)">${esc(st.name)}</div>
+        <div class="small">المستوى: ${esc(levelCodeLabel(st.settings.level||''))} · ${Object.keys(st.logs||{}).length} / 36 جلسة مسجلة</div>
+      </div>
+      <div style="margin-left:auto">
+        <button class="btn" onclick="window.print()">🖨️ طباعة البطاقة</button>
+        <button class="btn ghost" onclick="showView('students')">العودة إلى الطلاب</button>
+      </div>
+    </div>
+  `;
+
+  $('#reportLevel').textContent = overall!=null ? overall.toFixed(2) : '—';
+  $('#reportLevelLabel').textContent = overall!=null ? levelLabel(overall) : '—';
+  $('#reportAttendance').textContent = attRate!=null ? fmt(attRate*100,0)+'%' : '—';
+  $('#reportAvgShot').textContent = lastAvg!=null ? lastAvg.toFixed(2) : '—';
+  $('#reportBest').textContent = bestSer!=null ? bestSer.toFixed(1) : '—';
+  $('#reportReady').textContent = readyN ? (readySum/readyN).toFixed(1) : '—';
+
+  const domOrder = ['Technical','Mental','Physical'];
+  $('#reportDomains').innerHTML = domOrder.map(d=>{
+    const v = avgs[d];
+    const tc = CRITERIA.filter(c=>String(c.domain).trim()===d);
+    const tavg = tc.length ? tc.reduce((t,c)=>t+(c.target||0),0)/tc.length : null;
+    return `<div class="card tile" style="border:1px solid var(--line);border-radius:12px;padding:14px">
+      <div class="lbl" style="color:var(--muted);font-size:12px;font-weight:800"><span class="domain-dot" style="background:${domainColor(d)}"></span> ${esc(d)}</div>
+      <div style="font-size:24px;font-weight:800;margin:4px 0">${v!=null?v.toFixed(2):'—'}</div>
+      <div class="small">${levelLabel(v)} · الهدف ${tavg!=null?tavg.toFixed(2):'—'}</div>
+    </div>`;
+  }).join('');
+
+  const gaps = list.filter(c=>c.gap!=null && c.gap>0).sort((a,b)=>(b.gap-a.gap) || (a.code<b.code?-1:1));
+  $('#reportPriorities').innerHTML = gaps.length ? gaps.map(c=>{
+    const tagCls = c.gap>=3?'bad':c.gap>=2?'warn':'info';
+    return `<div style="padding:8px 0;border-bottom:1px solid var(--line)">
+      <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+        <span class="domain-dot" style="background:${domainColor(c.domain)}"></span>
+        <b>${esc(c.code)}</b> <span style="font-weight:800">${esc(c.name)}</span>
+        <span class="tag ${tagCls}">فجوة ${fmt(c.gap,1)}</span>
+        <span class="tag gray">${c.current} ← ${c.target}</span>
+      </div>
+    </div>`;
+  }).join('') : `<div class="empty" style="padding:18px 10px"><div class="big">✅</div>${overall!=null ? 'لا توجد فجوات مفتوحة — كل المعايير بلغت هدفها.' : 'أدخل درجات التقييم من صفحة «التقييم الفني».'}</div>`;
+
+  $('#reportCriteriaBody').innerHTML = list.map(c=>{
+    return `<tr>
+      <td><b style="color:${domainColor(c.domain)}">${esc(c.code)}</b></td>
+      <td>${esc(c.name)}<div class="small">${esc(c.observe||'')}</div></td>
+      <td>${esc(c.domain)}</td>
+      <td>${c.target!=null?c.target:'—'}</td>
+      <td>${c.current!=null?c.current:'—'}</td>
+      <td>${c.gap!=null?('<b style="color:'+(c.gap>0?'var(--bad)':'var(--ok)')+'">'+fmt(c.gap,1)+'</b>'):'—'}</td>
+      <td>${c.pct!=null?fmt(c.pct*100,0)+'%':'—'}</td>
+      <td>${priorityTag(c.priority)}</td>
+    </tr>`;
+  }).join('');
+
+  $('#reportLogsBody').innerHTML = logs.length ? `<table>
+    <thead><tr><th>الجلسة</th><th>التاريخ</th><th>الحضور</th><th>جاهزية</th><th>طلقات حية</th><th>متوسط الطلقة</th><th>أفضل سلسلة</th><th>الحمل AU</th><th>خطأ رئيسي</th></tr></thead>
+    <tbody>${logs.map(l=>{
+      const a = logAvgShot(l); const b = logBest(l); const au = logAU(l);
+      return `<tr><td><b>S${l.num}</b></td><td>${esc(l.date||'—')}</td><td>${esc(l.attendance||'—')}</td><td>${l.readiness!=null?esc(l.readiness):'—'}</td><td>${l.live!=null?fmt(num(l.live)):'—'}</td><td>${a!=null?a.toFixed(2):'—'}</td><td>${b!=null?b.toFixed(1):'—'}</td><td>${au!=null?fmt(au):'—'}</td><td>${esc(l.mainError||'—')}</td></tr>`;
+    }).join('')}</tbody></table>`
+    : `<div class="empty" style="padding:18px 10px"><div class="big">🎯</div>لا توجد جلسات مسجلة لهذا الطالب بعد.</div>`;
 }
 
 /* ============================================================
