@@ -373,6 +373,16 @@ footer{color:var(--muted); font-size:12px; text-align:center; padding:0 20px 30p
     <div class="section-title"><h2>سجل الجلسات الأخيرة</h2><span class="hint">آخر ما تم تسجيله من صفحة «تسجيل جلسة»</span></div>
     <div id="recentLogs"><div class="empty"><div class="big">🎯</div>لا توجد جلسات مسجلة بعد — سجّل أول جلسة وستظهر إحصائياتك هنا فورًا.</div></div>
   </div>
+
+  <div class="card" style="margin-top:16px">
+    <div class="section-title"><h2>نسخة احتياطية واستعادة البيانات</h2><span class="hint">كل البيانات (الطلاب، التسجيلات، الدرجات، الإعدادات) تُحفظ في متصفحك فقط. انقلها ملفًا JSON أو استعدها لاحقًا.</span></div>
+    <div class="formgrid" style="margin-top:12px">
+      <div class="field" style="grid-column:1/-1"><button type="button" class="btn" id="btnExportData">💾 تصدير نسخة احتياطية (JSON)</button></div>
+      <div class="field" style="grid-column:1/-1"><input type="file" id="fileImportData" accept=".json"></div>
+      <div class="field" style="grid-column:1/-1"><button type="button" class="btn ghost" id="btnImportData">استعادة البيانات من الملف المحدد</button></div>
+    </div>
+    <div class="small" id="backupHint" style="margin-top:10px"></div>
+  </div>
 </section>
 
 <!-- ============ SCHEDULE ============ -->
@@ -827,6 +837,43 @@ syncActiveToTop();
 function save(){
   syncActiveToTop();
   try { localStorage.setItem(LS_KEY, JSON.stringify(state)); } catch(e){}
+}
+/* --------------------------------------------------------------
+   نسخة احتياطية واستعادة البيانات: تحميل/رفع ملف JSON بالكامل
+   -------------------------------------------------------------- */
+function exportData(){
+  syncActiveToTop();
+  const blob = new Blob([JSON.stringify(state, null, 2)], {type:'application/json'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'air-rifle-backup-' + new Date().toISOString().slice(0,10) + '.json';
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+  audit('تصدير نسخة احتياطية', 'نسخ البيانات إلى ملف JSON');
+  save();
+  toast('تم تصدير النسخة الاحتياطية');
+}
+function importData(file){
+  const reader = new FileReader();
+  reader.onload = e => {
+    try {
+      const data = JSON.parse(e.target.result);
+      if (!data || !data.students || !Array.isArray(data.students)) throw new Error('ملف غير صالح');
+      state = data;
+      save();
+      audit('استعادة بيانات', 'استيراد من ملف نسخة احتياطية');
+      refreshForActiveStudent();
+      renderStudents();
+      toast('تم استعادة البيانات بنجاح');
+    } catch(err){
+      $('#backupHint').textContent = 'فشل الاستيراد: ' + esc(err.message);
+      setTimeout(()=>{$('#backupHint').textContent='';},4000);
+    }
+  };
+  reader.readAsText(file);
 }
 function audit(action, details){
   state.audit.unshift({ at: new Date().toISOString(), actor: state.actor.name || '(بدون اسم)',
@@ -1985,6 +2032,8 @@ function bindStudentsUI(){
   refreshSettingsForm();
   bindStudentsUI();
   refreshHeaderChips();
+  $('#btnExportData').addEventListener('click', exportData);
+  $('#fileImportData').addEventListener('change', e => { importData(e.target.files[0]); e.target.value=''; });
   const active = activeStudent();
   if (active) seedStudentAssessment(active);
   save();
